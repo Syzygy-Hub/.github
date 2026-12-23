@@ -38,6 +38,10 @@ LAYER_LABEL = {"foundation": "Foundation", "ui": "UI", "core": "Core", "services
 PLATFORM_LABEL = {"ios": "iOS", "android": "Android", "rn": "React Native", "flutter": "Flutter"}
 HUB_LAYER = "hub"
 HUB_PLATFORM = "none"
+EXAMPLE_LAYER = "example"
+DOCS_NAME = "syzygy-hub-docs"
+DOCS_TYPE = "docs"
+DOCS_KEYS = ("name", "paths")
 
 SEMVER_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 NAME_RE = re.compile(r"^syzygy-([a-z]+)-([a-z]+)$")
@@ -61,7 +65,7 @@ parse_manifest = _load_yaml_subset()
 def load_repo_list(path):
     with open(path, encoding="utf-8") as handle:
         doc = json.load(handle)
-    for key in ("owner", "ref", "repos", "hub"):
+    for key in ("owner", "ref", "repos", "hub", "docs"):
         if key not in doc:
             raise ValueError("%s: missing key %r" % (path, key))
     return doc
@@ -162,6 +166,21 @@ def _repo_object(item, data, owner, errors):
             else:
                 constraints[layer_key] = value
 
+    if item["layer"] == EXAMPLE_LAYER:
+        depends = data.get("depends_on") or []
+        if not isinstance(depends, list):
+            errors.append("%s: depends_on must be a list" % repo)
+            depends = []
+        for dep in depends:
+            match = NAME_RE.match(str(dep.get("name", ""))) if isinstance(dep, dict) else None
+            if not match or match.group(2) != item["platform"]:
+                errors.append("%s: depends_on entry %r is not a syzygy-<layer>-%s repo" % (repo, dep, item["platform"]))
+                continue
+            layer_key = match.group(1)
+            if layer_key == "foundation":
+                continue  # the foundation constraint is carried by syzygy_foundation
+            constraints[layer_key] = dep.get("version_constraint")
+
     clean = {}
     for layer_key, value in constraints.items():
         if layer_key not in LAYER_ORDER or layer_key == "foundation":
@@ -191,24 +210,42 @@ def _repo_object(item, data, owner, errors):
     }
 
 
+def _docs_object(item, errors):
+    """Map the docs index entry of the repo list. Only name and paths are accepted."""
+    extra = sorted(set(item) - set(DOCS_KEYS))
+    if extra:
+        errors.append("docs: unknown keys %s" % ", ".join(extra))
+    if item.get("name") != DOCS_NAME:
+        errors.append("docs: name must be %r" % DOCS_NAME)
+    paths = item.get("paths")
+    if not isinstance(paths, list) or not paths or not all(isinstance(p, str) and p for p in paths):
+        errors.append("docs: paths must be a non-empty list of non-empty strings")
+        return None
+    return {"name": DOCS_NAME, "type": DOCS_TYPE, "paths": list(paths)}
+
+
 def build_feed(doc, source, local_root=None):
     """Return (feed, errors). feed is None when errors is non-empty."""
     errors = []
     owner, ref = doc["owner"], doc["ref"]
 
+    accepted_layers = LAYER_ORDER + [EXAMPLE_LAYER]
     entries = {}
     for item in doc["repos"]:
         layer, platform = item.get("layer"), item.get("platform")
-        if layer not in LAYER_ORDER or platform not in PLATFORM_ORDER:
+        if layer not in accepted_layers or platform not in PLATFORM_ORDER:
             errors.append("repo list: bad layer/platform for %r" % item.get("repo"))
             continue
         if (layer, platform) in entries:
             errors.append("repo list: duplicate %s/%s" % (layer, platform))
             continue
         entries[(layer, platform)] = item
-    expected = len(LAYER_ORDER) * len(PLATFORM_ORDER)
-    if len(entries) != expected:
-        errors.append("repo list: expected %d platform repos, found %d" % (expected, len(entries)))
+    expected = set((layer, platform) for layer in LAYER_ORDER for platform in PLATFORM_ORDER)
+    expected |= set((EXAMPLE_LAYER, platform) for platform in PLATFORM_ORDER)
+    for layer, platform in sorted(expected - set(entries)):
+        errors.append("repo list: missing %s/%s" % (layer, platform))
+
+    docs = _docs_object(doc["docs"], errors)
 
     repo_objects = {}
     for key, item in entries.items():
@@ -253,7 +290,10 @@ def build_feed(doc, source, local_root=None):
     }
     layers.append({"layer": HUB_LAYER, "platforms": [{"platform": HUB_PLATFORM, "repos": [hub]}]})
 
-    feed = {"schema": FEED_SCHEMA, "generated_from": GENERATED_FROM, "layers": layers}
+    examples = [repo_objects[(EXAMPLE_LAYER, platform)] for platform in PLATFORM_ORDER]
+
+    feed = {"schema": FEED_SCHEMA, "generated_from": GENERATED_FROM, "layers": layers,
+            "examples": examples, "docs": docs}
     return feed, []
 
 

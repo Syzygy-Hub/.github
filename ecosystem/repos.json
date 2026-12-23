@@ -6,6 +6,23 @@
     "repo": ".github",
     "note": "The Hub has no syzygy.yml. Its version is not recorded in the feed."
   },
+  "docs": {
+    "name": "syzygy-hub-docs",
+    "paths": [
+      "README.md",
+      "CONTRIBUTING.md",
+      "SECURITY.md",
+      "CODE_OF_CONDUCT.md",
+      "CHANGELOG.md",
+      "LICENSE",
+      "engineering/standards/ai-contract-spec.md",
+      "engineering/standards/changelog-standard.md",
+      "engineering/standards/example-apps-standard.md",
+      "engineering/standards/readme-standard.md",
+      "engineering/standards/release-standard.md",
+      "engineering/standards/repository-standard.md"
+    ]
+  },
   "repos": [
     { "layer": "foundation", "platform": "ios", "repo": "syzygy-foundation-ios", "path": "Foundation/ios/src/syzygy-foundation-ios" },
     { "layer": "foundation", "platform": "android", "repo": "syzygy-foundation-android", "path": "Foundation/android/src/syzygy-foundation-android" },
@@ -30,6 +47,10 @@
     { "layer": "base", "platform": "ios", "repo": "syzygy-base-ios", "path": "Base/ios/src/syzygy-base-ios" },
     { "layer": "base", "platform": "android", "repo": "syzygy-base-android", "path": "Base/android/src/syzygy-base-android" },
     { "layer": "base", "platform": "rn", "repo": "syzygy-base-rn", "path": "Base/rn/src/syzygy-base-rn" },
-    { "layer": "base", "platform": "flutter", "repo": "syzygy-base-flutter", "path": "Base/flutter/src/syzygy-base-flutter" }
+    { "layer": "base", "platform": "flutter", "repo": "syzygy-base-flutter", "path": "Base/flutter/src/syzygy-base-flutter" },
+    { "layer": "example", "platform": "ios", "repo": "syzygy-example-ios", "path": "Example/ios/src/syzygy-example-ios" },
+    { "layer": "example", "platform": "android", "repo": "syzygy-example-android", "path": "Example/android/src/syzygy-example-android" },
+    { "layer": "example", "platform": "rn", "repo": "syzygy-example-rn", "path": "Example/rn/src/syzygy-example-rn" },
+    { "layer": "example", "platform": "flutter", "repo": "syzygy-example-flutter", "path": "Example/flutter/src/syzygy-example-flutter" }
   ]
 }

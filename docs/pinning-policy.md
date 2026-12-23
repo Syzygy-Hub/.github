@@ -59,7 +59,7 @@ Hub tags would be bare semver, so one format applies everywhere. Hub tags do not
 
 - A tag is created per Hub release. Hub changes accumulate on `main` until a release is cut.
 - `CHANGELOG.md` is the source of truth for release notes. At release time the `[Unreleased]` entries move into a new `## [X.Y.Z] - YYYY-MM-DD` section, as set out in [`changelog-standard.md`](../engineering/standards/changelog-standard.md). The `[Unreleased]` compare link then points at the new tag.
-- Until the first tag exists, the `[Unreleased]` link in `CHANGELOG.md` points to the commit history of `main`.
+- The Hub does not require tagged pushes. The `[Unreleased]` link in `CHANGELOG.md` points to the commit history of `main`.
 - Callers that pin to a tag keep receiving that tag's behaviour. A fix on `main` reaches them only when they move their ref, so each Hub release must be described fully in its CHANGELOG section for callers to decide.
 
 ### For callers

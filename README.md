@@ -1,9 +1,9 @@
-[![Version](https://img.shields.io/badge/version-3.0.0-D85A30?style=flat)](profile/README.md)
+[![Version](https://img.shields.io/badge/version-3.5.0-D85A30?style=flat)](profile/README.md)
 [![iOS](https://img.shields.io/badge/iOS-Swift-FA7343?style=flat&logo=swift&logoColor=white)](profile/README.md#platform-targets)
 [![Android](https://img.shields.io/badge/Android-Kotlin-7F52FF?style=flat&logo=kotlin&logoColor=white)](profile/README.md#platform-targets)
 [![React Native](https://img.shields.io/badge/React%20Native-TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)](profile/README.md#platform-targets)
 [![Flutter](https://img.shields.io/badge/Flutter-Dart-0175C2?style=flat&logo=dart&logoColor=white)](profile/README.md#platform-targets)
-[![Repos](https://img.shields.io/badge/repos-25-2F6FED?style=flat&logo=github&logoColor=white)](https://github.com/orgs/Syzygy-Hub/repositories)
+[![Repos](https://img.shields.io/badge/repos-30-2F6FED?style=flat&logo=github&logoColor=white)](https://github.com/orgs/Syzygy-Hub/repositories)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Syzygy-Hub/.github/main/brand/assets/banners/syzygy-banner-dark-1200.png">
@@ -16,7 +16,7 @@ Shared infrastructure for the Syzygy ecosystem: reusable CI and release workflow
 
 ## What is Syzygy
 
-Syzygy is a set of layered libraries, plus the Base app that composes them, shared across four platforms: iOS (Swift), Android (Kotlin), React Native (TypeScript) and Flutter (Dart). Foundation is the shared base of every layer. UI, Core, Services and AI each depend only on Foundation, never on each other. The organisation has 25 repositories: 24 platform repositories (6 layers x 4 platforms) and this Hub.
+Syzygy is a set of layered libraries, plus the Base app that composes them, shared across four platforms: iOS (Swift), Android (Kotlin), React Native (TypeScript) and Flutter (Dart). Foundation is the shared base of every layer. UI, Core, Services and AI each depend only on Foundation, never on each other. The organisation has 30 repositories: 24 platform repositories, this Hub, 4 example repositories, and the website repository.
 
 ## Architecture at a glance
 
@@ -90,4 +90,4 @@ Input reference, library and app recipes for every platform, and the release rul
 
 ## Licence
 
-TODO: licence holder is a pending decision. No licence is granted by this repository until the owner confirms the holder and licence text (see [`repository-standard.md`](engineering/standards/repository-standard.md)).
+This repository is licensed under the MIT License. Copyright (c) 2026 Ayush Kumar Sethi. See [LICENSE](LICENSE).

@@ -90,7 +90,7 @@ The AI layer was released as `1.0.0` and `1.1.0`, then `3.0.0`. The 2.x line was
 
 - **Role**: Reference implementation of the complete Syzygy stack.
 - **Demonstrates**: Networking, concurrency, security, testing and agentic AI patterns.
-- **Status**: Planned.
+- **Status**: 3.0.0 shipped.
 
 ## The Independence Principle
 
@@ -133,7 +133,7 @@ Registry publishing is platform-specific. Flutter publishes to pub.dev inside `f
 | Services | 3.0.0 | Shipped |
 | AI | 3.0.0 | Shipped (1.0.0 and 1.1.0 earlier; 2.x skipped) |
 | Base | 3.0.0 | Shipped |
-| Example App | n/a | Planned |
+| Example App | 3.0.0 | Shipped |
 
 ## Version matrix (generated)
 
@@ -155,5 +155,5 @@ The machine-readable feed is `ecosystem/feed.json`, generated from the `syzygy.y
 
 ## Roadmap
 
-- **Flagship Example App**: reference implementation of the full stack (Foundation, UI, Core, Services and AI, composed via Base). Planned.
+- **Flagship Example App**: reference implementation of the full stack (Foundation, UI, Core, Services and AI, composed via Base). 3.0.0 shipped.
 - **Future AI items** (not in 3.0.0): embedding batching, tool-call completion as a separate method, a defined agent loop with step-budget exhaustion behaviour, and RAG ingestion. See [`ai-contract-spec.md`](../standards/ai-contract-spec.md), section 5.

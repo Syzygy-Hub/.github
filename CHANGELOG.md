@@ -16,11 +16,15 @@ How to add an entry (for future changes; this comment is not rendered):
 
 All notable changes to the Syzygy Hub (`Syzygy-Hub/.github`) are documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The Hub is not tagged yet, so all changes sit under `[Unreleased]`.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each release is listed under its version. `[Unreleased]` holds changes not yet in a release.
 
 ---
 
 ## [Unreleased]
+
+---
+
+## [3.5.0] - 2026-10-23
 
 ### Added
 
@@ -46,6 +50,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Added `docs/pinning-policy.md`, which describes the current `@main` policy and a possible later move to Hub release tags.
 - Added `docs/ecosystem-fragment.md`, the ecosystem fragment.
 - Added community health files: `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `SECURITY.md`, issue templates and a pull request template.
+- Added `LICENSE` at the repository root, MIT, copyright Ayush Kumar Sethi.
+- Added a top-level `examples` array to `ecosystem/feed.json` for the four example repositories (`type: example`). Their `dependency_constraints` come from the `depends_on` entries in their `syzygy.yml`.
+- Added a top-level `docs` object to `ecosystem/feed.json`, the Hub docs index (`syzygy-hub-docs`), listing the standards and root docs.
+- Added the `example` type and the `docs` object to `engineering/schema/ecosystem-feed.schema.json`. The schema version stays `syzygy-ecosystem-feed/1`.
 
 ### Changed
 
@@ -78,17 +86,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Callers affected: none.
 - Changed `rn-release` template to Node 24 with no `registry-url`, matching the npm OIDC publish constraint used by real callers.
   - Callers affected: none.
+- Changed the CI caller templates (`engineering/templates/ci-{app,library}-{ios,android,rn,flutter}.yml.template`): removed the `pull_request` trigger and added `tags-ignore: ['*']` to the `push` trigger, matching the library callers.
+  - Callers affected: none. Templates are not live callers.
+- Changed the licence and maintainer contacts in `README.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md` and the example README and manifest templates. The licence is MIT, held by Ayush Kumar Sethi.
+- Changed the logo SVG sources and all PNG and WebP exports in `brand/assets/` to the canonical palette: `#7C6CF0` to `#7F77DD`, `#2FB99B` to `#1D9E75`, `#FF7A5C` to `#D85A30`. The exports were regenerated from the SVG sources.
+- Changed `engineering/templates/CODEOWNERS.template` to use `@aks5686` as the owner handle.
+- Changed `engineering/standards/example-apps-standard.md`: the example repositories are created and tagged as of `v1.0.0` and `v3.0.0`, and the licence holder is decided.
 
 ### Fixed
 
 - rn-ci: test failures were not failing the job; the test step now fails on any non-zero npm test exit.
-  - Callers affected: none required. RN callers whose tests fail will now go red, which is the intended behaviour.
+  - Callers affected: RN callers' test steps now fail the job on a non-zero npm test exit. Check that failing tests are expected.
 
 ### Removed
 
-- Removed the Hub's own `.github/dependabot.yml` (GitHub Actions version updates). It opened noisy action-bump pull requests, and every merged bump goes live for all 24 callers at once. Dependabot alerts stay enabled at org level. Action-version updates in the Hub are manual and are planned for the 3.5.0 Hub update. The per-repo template `engineering/templates/dependabot.yml.template` is unchanged.
-  - Callers affected: none.
+- Removed the Hub's own `.github/dependabot.yml` (GitHub Actions version updates). It opened noisy action-bump pull requests, and every merged bump goes live for all 24 callers at once. Dependabot alerts stay enabled at org level. The per-repo template `engineering/templates/dependabot.yml.template` is unchanged.
 
 ---
 
 [Unreleased]: https://github.com/Syzygy-Hub/.github/commits/main
+[3.5.0]: https://github.com/Syzygy-Hub/.github/blob/main/CHANGELOG.md#350---2026-10-23

@@ -1,4 +1,4 @@
-<!-- TODO: CI badge. Replace the workflow file name and owner once the repository exists. -->
+<!-- Replace with this repository's CI badge. -->
 [![CI](https://img.shields.io/github/actions/workflow/status/Syzygy-Hub/syzygy-example-{platform}/ci.yml?label=ci&style=flat)](https://github.com/Syzygy-Hub/syzygy-example-{platform}/actions/workflows/ci.yml)
 
 <picture>
@@ -64,5 +64,4 @@ This example versions independently of the Syzygy libraries. Releases are tagged
 
 ## License
 
-<!-- TODO: licence holder is a pending decision. See engineering/standards/repository-standard.md. Replace with the confirmed licence text and holder. -->
-MIT. {TODO: copyright holder.} See [LICENSE](LICENSE).
+This repository is licensed under the MIT License. Copyright (c) 2026 Ayush Kumar Sethi. See [LICENSE](LICENSE).

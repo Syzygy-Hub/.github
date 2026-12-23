@@ -31,7 +31,7 @@
     "license": {
       "type": "string",
       "enum": ["MIT"],
-      "description": "SPDX identifier. The licence holder is a pending decision; see repository-standard.md."
+      "description": "SPDX identifier. The licence is MIT. Holder: Ayush Kumar Sethi."
     },
     "version": {
       "type": "string",

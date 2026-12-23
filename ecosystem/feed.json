@@ -527,5 +527,101 @@
         }
       ]
     }
-  ]
+  ],
+  "examples": [
+    {
+      "name": "syzygy-example-ios",
+      "type": "example",
+      "version": "3.0.0",
+      "status": "shipped",
+      "language": "swift",
+      "package_manager": "spm",
+      "syzygy_foundation": ">=3.0.0",
+      "dependency_constraints": {
+        "ui": ">=3.0.0",
+        "core": ">=3.0.0",
+        "services": ">=3.0.0",
+        "ai": ">=3.0.0"
+      },
+      "license": "MIT",
+      "repo_url": "https://github.com/Syzygy-Hub/syzygy-example-ios",
+      "ci_workflow": null,
+      "release_workflow": null
+    },
+    {
+      "name": "syzygy-example-android",
+      "type": "example",
+      "version": "3.0.0",
+      "status": "shipped",
+      "language": "kotlin",
+      "package_manager": "jitpack",
+      "syzygy_foundation": ">=3.0.0",
+      "dependency_constraints": {
+        "ui": ">=3.0.0",
+        "core": ">=3.0.0",
+        "services": ">=3.0.0",
+        "ai": ">=3.0.0"
+      },
+      "license": "MIT",
+      "repo_url": "https://github.com/Syzygy-Hub/syzygy-example-android",
+      "ci_workflow": null,
+      "release_workflow": null
+    },
+    {
+      "name": "syzygy-example-rn",
+      "type": "example",
+      "version": "3.0.0",
+      "status": "shipped",
+      "language": "typescript",
+      "package_manager": "npm",
+      "syzygy_foundation": ">=3.0.0",
+      "dependency_constraints": {
+        "ui": ">=3.0.0",
+        "core": ">=3.0.0",
+        "services": ">=3.0.0",
+        "ai": ">=3.0.0"
+      },
+      "license": "MIT",
+      "repo_url": "https://github.com/Syzygy-Hub/syzygy-example-rn",
+      "ci_workflow": null,
+      "release_workflow": null
+    },
+    {
+      "name": "syzygy-example-flutter",
+      "type": "example",
+      "version": "3.0.0",
+      "status": "shipped",
+      "language": "dart",
+      "package_manager": "pub.dev",
+      "syzygy_foundation": ">=3.0.0",
+      "dependency_constraints": {
+        "ui": ">=3.0.0",
+        "core": ">=3.0.0",
+        "services": ">=3.0.0",
+        "ai": ">=3.0.0"
+      },
+      "license": "MIT",
+      "repo_url": "https://github.com/Syzygy-Hub/syzygy-example-flutter",
+      "ci_workflow": null,
+      "release_workflow": null
+    }
+  ],
+  "docs": {
+    "name": "syzygy-hub-docs",
+    "type": "docs",
+    "paths": [
+      "README.md",
+      "CONTRIBUTING.md",
+      "SECURITY.md",
+      "CODE_OF_CONDUCT.md",
+      "CHANGELOG.md",
+      "LICENSE",
+      "engineering/standards/ai-contract-spec.md",
+      "engineering/standards/changelog-standard.md",
+      "engineering/standards/example-apps-standard.md",
+      "engineering/standards/readme-standard.md",
+      "engineering/standards/release-standard.md",
+      "engineering/standards/repository-standard.md"
+    ]
+  }
 }

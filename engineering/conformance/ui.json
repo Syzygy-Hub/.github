@@ -1,0 +1,145 @@
+[
+  {
+    "layer": "ui",
+    "area": "currency",
+    "id": "dot-locale-grouping",
+    "given": {
+      "locale": "en_US",
+      "typed": "1,250"
+    },
+    "expect": {
+      "value": 1250
+    }
+  },
+  {
+    "layer": "ui",
+    "area": "currency",
+    "id": "dot-locale-comma-decimal",
+    "given": {
+      "locale": "en_US",
+      "typed": "12,50"
+    },
+    "expect": {
+      "value": 12.5
+    }
+  },
+  {
+    "layer": "ui",
+    "area": "currency",
+    "id": "comma-locale",
+    "given": {
+      "locale": "de_DE",
+      "typed": "1.250,75"
+    },
+    "expect": {
+      "value": 1250.75
+    }
+  },
+  {
+    "layer": "ui",
+    "area": "currency",
+    "id": "trailing-separator",
+    "given": {
+      "locale": "en_US",
+      "typed": "12."
+    },
+    "expect": {
+      "text": "12.",
+      "value": 12
+    }
+  },
+  {
+    "layer": "ui",
+    "area": "currency",
+    "id": "order-kept",
+    "given": {
+      "locale": "en_US",
+      "typed": "1234567"
+    },
+    "expect": {
+      "value": 1234567
+    }
+  },
+  {
+    "layer": "ui",
+    "area": "currency",
+    "id": "fraction-limit",
+    "given": {
+      "locale": "en_US",
+      "typed": "1.999"
+    },
+    "expect": {
+      "value": 1.99
+    }
+  },
+  {
+    "layer": "ui",
+    "area": "currency",
+    "id": "empty-is-none",
+    "given": {
+      "locale": "en_US",
+      "typed": ""
+    },
+    "expect": {
+      "value": null
+    }
+  },
+  {
+    "layer": "ui",
+    "area": "phone",
+    "id": "international-kept",
+    "given": {
+      "typed": "+91 98765 43210"
+    },
+    "expect": {
+      "value": "+919876543210"
+    }
+  },
+  {
+    "layer": "ui",
+    "area": "phone",
+    "id": "max-fifteen",
+    "given": {
+      "typed": "12345678901234567"
+    },
+    "expect": {
+      "value": "123456789012345"
+    }
+  },
+  {
+    "layer": "ui",
+    "area": "otp",
+    "id": "paste-strips",
+    "given": {
+      "length": 6,
+      "pasted": "12-34 567"
+    },
+    "expect": {
+      "value": "123456"
+    }
+  },
+  {
+    "layer": "ui",
+    "area": "theme",
+    "id": "values-from-file",
+    "given": {
+      "theme": "light",
+      "token": "primary"
+    },
+    "expect": {
+      "hex": "#5B52C4"
+    }
+  },
+  {
+    "layer": "ui",
+    "area": "theme",
+    "id": "dark-values",
+    "given": {
+      "theme": "dark",
+      "token": "primary"
+    },
+    "expect": {
+      "hex": "#ADA7F0"
+    }
+  }
+]

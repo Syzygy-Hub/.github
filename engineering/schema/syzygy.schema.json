@@ -81,7 +81,7 @@
   },
   "allOf": [
     {
-      "if": { "properties": { "type": { "not": { "const": "foundation" } } } },
+      "if": { "properties": { "type": { "not": { "enum": ["foundation", "ui"] } } } },
       "then": { "required": ["syzygy_foundation"] }
     },
     {

@@ -1,0 +1,181 @@
+[
+  {
+    "layer": "core",
+    "area": "deeplink",
+    "id": "https-drops-host-query-fragment",
+    "given": {
+      "pattern": "/user/:id",
+      "url": "https://ex.com/user/42?ref=x#a"
+    },
+    "expect": {
+      "id": "42"
+    }
+  },
+  {
+    "layer": "core",
+    "area": "deeplink",
+    "id": "custom-scheme-authority-is-a-segment",
+    "given": {
+      "pattern": "/user/:id",
+      "url": "myapp://user/42"
+    },
+    "expect": {
+      "id": "42"
+    }
+  },
+  {
+    "layer": "core",
+    "area": "deeplink",
+    "id": "custom-scheme-host-segment",
+    "given": {
+      "pattern": "/host/user/:id",
+      "url": "myapp://host/user/42"
+    },
+    "expect": {
+      "id": "42"
+    }
+  },
+  {
+    "layer": "core",
+    "area": "deeplink",
+    "id": "ignored-host",
+    "given": {
+      "pattern": "/user/:id",
+      "url": "myapp://host/user/42",
+      "ignoreHosts": [
+        "host"
+      ]
+    },
+    "expect": {
+      "id": "42"
+    }
+  },
+  {
+    "layer": "core",
+    "area": "deeplink",
+    "id": "trailing-slash",
+    "given": {
+      "pattern": "/user/:id",
+      "url": "/user/42/"
+    },
+    "expect": {
+      "id": "42"
+    }
+  },
+  {
+    "layer": "core",
+    "area": "deeplink",
+    "id": "percent-decoded",
+    "given": {
+      "pattern": "/user/:id",
+      "url": "/user/a%20b"
+    },
+    "expect": {
+      "id": "a b"
+    }
+  },
+  {
+    "layer": "core",
+    "area": "router",
+    "id": "replace-on-empty-pushes",
+    "given": {
+      "stack": []
+    },
+    "expect": {
+      "returns": true,
+      "depth": 1
+    }
+  },
+  {
+    "layer": "core",
+    "area": "di",
+    "id": "concurrent-singleton",
+    "given": {
+      "resolves": 2
+    },
+    "expect": {
+      "instances": 1,
+      "error": false
+    }
+  },
+  {
+    "layer": "core",
+    "area": "di",
+    "id": "scoped-per-container",
+    "given": {
+      "containers": [
+        "parent",
+        "child"
+      ]
+    },
+    "expect": {
+      "instances": 2
+    }
+  },
+  {
+    "layer": "core",
+    "area": "di",
+    "id": "reregister-replaces",
+    "given": {
+      "register": [
+        "a",
+        "b"
+      ]
+    },
+    "expect": {
+      "value": "b"
+    }
+  },
+  {
+    "layer": "core",
+    "area": "throttle",
+    "id": "drops-within-interval",
+    "given": {
+      "calls": 2,
+      "withinInterval": true
+    },
+    "expect": {
+      "runs": 1
+    }
+  },
+  {
+    "layer": "core",
+    "area": "eventbus",
+    "id": "no-delivery-after-cancel",
+    "given": {
+      "actions": [
+        "publish",
+        "cancel"
+      ]
+    },
+    "expect": {
+      "delivered": 0
+    }
+  },
+  {
+    "layer": "core",
+    "area": "config",
+    "id": "nil-default-accepts-any",
+    "given": {
+      "default": null,
+      "set": "abc"
+    },
+    "expect": {
+      "value": "abc"
+    }
+  },
+  {
+    "layer": "core",
+    "area": "lifecycle",
+    "id": "same-state-no-notify",
+    "given": {
+      "states": [
+        "active",
+        "active"
+      ]
+    },
+    "expect": {
+      "notifications": 0
+    }
+  }
+]

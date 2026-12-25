@@ -20,7 +20,7 @@ Do not open a public issue, pull request or discussion for a security problem.
 Report it privately by one of these routes:
 
 - Use GitHub's private vulnerability reporting on the affected repository (Security tab, "Report a vulnerability"), if it is enabled there.
-- Otherwise contact the maintainer directly. TODO: maintainer security contact address (to be provided by the owner).
+- Otherwise contact the maintainer directly: Ayush Kumar Sethi, https://github.com/aks5686
 
 Include:
 
@@ -31,7 +31,7 @@ Include:
 
 ## What to expect
 
-- Acknowledgement within 5 working days. TODO: confirm the response target with the owner.
+- Acknowledgement within 5 working days.
 - A severity assessment and a plan. Fixes ship as a patch release under the release standard, with a CHANGELOG entry that names the issue without exploit detail.
 - Credit in the release notes if you want it.
 

@@ -2,8 +2,8 @@
 [![Android](https://img.shields.io/badge/Android-Kotlin-7F52FF?style=flat&logo=kotlin&logoColor=white)](https://github.com/Syzygy-Hub/syzygy-ui-android)
 [![React Native](https://img.shields.io/badge/React%20Native-TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)](https://github.com/Syzygy-Hub/syzygy-ui-rn)
 [![Flutter](https://img.shields.io/badge/Flutter-Dart-0175C2?style=flat&logo=dart&logoColor=white)](https://github.com/Syzygy-Hub/syzygy-ui-flutter)
-[![Repos](https://img.shields.io/badge/Repos-25-2F6FED?style=flat&logo=github&logoColor=white)](https://github.com/orgs/Syzygy-Hub/repositories)
-[![License](https://img.shields.io/badge/License-MIT-green?style=flat)](https://github.com/Syzygy-Hub/.github/blob/main/LICENSE)
+[![Repos](https://img.shields.io/badge/Repos-30-2F6FED?style=flat&logo=github&logoColor=white)](https://github.com/orgs/Syzygy-Hub/repositories)
+[![License](https://img.shields.io/badge/License-MIT-green?style=flat)](https://github.com/Syzygy-Hub/.github/blob/main/LICENSE) Copyright Ayush Kumar Sethi
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Syzygy-Hub/.github/main/brand/assets/banners/syzygy-banner-dark-1200.png">
@@ -45,7 +45,7 @@ The name comes from the astronomical term for when celestial bodies align — re
 | **Services** | iOS · Android · RN · Flutter | v3.0.0 ✅ | Networking, auth, storage implementations |
 | **AI** | iOS · Android · RN · Flutter | v3.0.0 ✅ | LLMProvider, AgentProtocol, RAGProvider, EmbeddingProvider, MemoryManager — contracts only |
 | **Base** | iOS · Android · RN · Flutter | v3.0.0 ✅ | Opinionated starter that composes all layers |
-| **Examples** | iOS · Android · RN · Flutter | Planned 🔲 | Reference implementation of the full stack |
+| **Examples** | iOS · Android · RN · Flutter | v3.0.0 ✅ | Reference implementation of the full stack |
 
 ### Version matrix
 
@@ -134,7 +134,7 @@ Brand assets — logo, icon, banners, and color palette — are hosted in this r
 - [Engineering standards](https://github.com/Syzygy-Hub/.github/tree/main/engineering/standards)
 - [Architecture overview](https://github.com/Syzygy-Hub/.github/blob/main/engineering/architecture/syzygy-ecosystem.md)
 - [Brand guide](https://github.com/Syzygy-Hub/.github/blob/main/brand/BRAND_GUIDE.md)
-- [License](https://github.com/Syzygy-Hub/.github/blob/main/LICENSE)
+- [License](https://github.com/Syzygy-Hub/.github/blob/main/LICENSE): MIT, Copyright Ayush Kumar Sethi
 
 ## About
 

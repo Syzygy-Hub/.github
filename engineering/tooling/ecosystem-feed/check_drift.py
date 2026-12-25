@@ -4,9 +4,13 @@
 Checks, in order:
   1. Regenerate the feed in memory from ecosystem/repos.json and the syzygy.yml manifests.
   2. Validate the regenerated feed against engineering/schema/ecosystem-feed.schema.json.
-  3. Compare the regenerated feed with the committed ecosystem/feed.json (exact text).
+  3. Compare the regenerated feed with the committed ecosystem/feed.json (exact text). The
+     whole feed is compared, including the top-level examples array (the 4 example repos,
+     each with type example) and the docs object (the Hub docs index).
   4. For each file in DOC_FILES, render the version table from the feed and compare it with
-     the text between <!-- ECOSYSTEM:START --> and <!-- ECOSYSTEM:END -->.
+     the text between <!-- ECOSYSTEM:START --> and <!-- ECOSYSTEM:END -->. The tables render
+     from the six layers only (foundation, ui, core, services, ai, base). The Hub, examples
+     and docs entries do not appear in them.
 
 --write rewrites ecosystem/feed.json and the marker blocks. The CI workflow never uses --write.
 Run it locally, then review and commit the result.
@@ -281,8 +285,9 @@ def main(argv=None):
             print("::error title=Ecosystem drift::Run check_drift.py --write locally and commit the result.")
         return 1
 
-    print("OK: feed and README tables match the manifests (%s source, %d repos)." %
-          (args.source, sum(len(p["repos"]) for lay in feed["layers"] for p in lay["platforms"])))
+    print("OK: feed and README tables match the manifests (%s source, %d layer repos including the Hub, %d example repos)." %
+          (args.source, sum(len(p["repos"]) for lay in feed["layers"] for p in lay["platforms"]),
+           len(feed["examples"])))
     return 0
 
 

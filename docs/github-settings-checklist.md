@@ -84,7 +84,7 @@ if the team actually merges into them. Confirm the plan supports the ruleset typ
 - [ ] Note: `engineering/templates/dependabot.yml.template` covers version updates in caller repos. It is
       a separate file and is not enabled by this item.
 - Note: the Hub repo has no Dependabot version-update config. Action-version updates in the Hub are
-  manual and are planned for the 3.5.0 Hub update.
+  manual.
 
 ## 5. GitHub Pages (website, if used)
 

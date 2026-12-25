@@ -41,7 +41,7 @@ This Code of Conduct applies within all project spaces (repositories, issues, pu
 
 Report unacceptable behaviour to the community leaders at the contact below. All complaints will be reviewed and investigated promptly and fairly. Community leaders will respect the privacy and security of the reporter.
 
-**Contact:** TODO: maintainer contact for Code of Conduct reports (to be provided by the owner).
+**Contact:** Ayush Kumar Sethi, https://github.com/aks5686
 
 ## Attribution
 

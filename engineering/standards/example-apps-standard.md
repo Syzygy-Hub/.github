@@ -7,7 +7,7 @@
 
 This standard defines the Syzygy Example App: one reference application per platform that composes the Syzygy layers and shows how they fit together.
 
-**Status:** planned. The four example repositories are **not created** by this document. Creating them is a separate owner decision.
+**Status:** The four example repositories are **created and tagged as of v1.0.0 and v3.0.0**.
 
 ---
 
@@ -136,9 +136,11 @@ An example uses the **app** templates. It does not use the library templates.
 
 ---
 
-## 9. Owner decisions outstanding
+## 9. Owner decisions outstanding (updated)
 
-- Creation of the four repositories.
 - The first example version and its `syzygy.yml` `version:` value.
-- The licence holder (see [repository-standard.md](repository-standard.md)).
 - Completion of each cell in section 6.
+
+**Decided:** Licence: MIT. Holder: Ayush Kumar Sethi.
+
+**Decided:** Created and tagged as of v1.0.0 and v3.0.0.

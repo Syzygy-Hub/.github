@@ -10,7 +10,7 @@ type: {foundation|ui|core|services|ai|base|app|example}
 platform: {ios|android|rn|flutter}
 language: {swift|kotlin|typescript|dart}
 package_manager: {spm|jitpack|npm|pub.dev}
-license: MIT                             # licence holder is a pending decision; see repository-standard.md
+license: MIT                             # holder and copyright: see LICENSE
 version: 3.0.0                           # bare strict semver
 syzygy_foundation: ">=3.0.0"             # required for every type except foundation; remove that line for foundation repos
 description: "One sentence, no emoji"

@@ -1,5 +1,5 @@
 # Weekly drift check for the ecosystem feed and README version tables.
-# Reads the public raw syzygy.yml files of the 24 platform repos (no token). It never writes
+# Reads the public raw syzygy.yml files of the 24 platform repos plus the 4 example repos (no token). The docs index is compared with the committed feed, not read. It never writes
 # and never commits. When drift is found, run check_drift.py --write locally and commit.
 
 name: Ecosystem drift

@@ -60,7 +60,7 @@ python3 path/to/.github/engineering/tooling/validate-syzygy/validate.py --report
 - Without `--report-only`, the script exits non-zero when any file is FAIL.
 - Callers pass one or more manifest paths. Quote paths that contain spaces (for example `"UI Libraries/ios/src/syzygy-ui-ios/syzygy.yml"`).
 
-**Planned for 3.0.1:** a Hub input `syzygy_validation: report-only` on the release workflows, so that every release runs the validator and records the result without blocking. This is a planned item only. It is not in 3.0.0 and no workflow implements it yet.
+**Planned for a later release:** a Hub input `syzygy_validation: report-only` on the release workflows, so that every release runs the validator and records the result without blocking. This is a planned item only. No workflow implements it yet.
 
 ---
 
@@ -101,9 +101,9 @@ The input names used by the templates are listed in [`engineering/templates/`](.
 
 ---
 
-## Licence holder (PENDING DECISION)
+## Licence
 
-The legal holder named in the licence text is **not yet chosen**. This is an explicit open decision. Until the owner decides, the MIT licence text is not changed, and no repo should add a LICENSE file that names a holder. The decision belongs to the Syzygy-Hub owner. Record the outcome in this section once made.
+The repository is MIT licensed, with copyright holder Ayush Kumar Sethi and a LICENSE file at the repository root.
 
 ---
 

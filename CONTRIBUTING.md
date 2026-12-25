@@ -75,4 +75,4 @@ Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Questions
 
-Open an issue using the feature request or bug report template, or contact the maintainer. TODO: maintainer contact (to be provided by the owner).
+Open an issue using the feature request or bug report template, or contact the maintainer: Ayush Kumar Sethi, https://github.com/aks5686.

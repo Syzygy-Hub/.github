@@ -78,7 +78,7 @@ Input reference, library and app recipes for every platform, and the release rul
 - [`release-standard.md`](engineering/standards/release-standard.md): SemVer, strict tags, release gating and the no-publish app mode
 - [`changelog-standard.md`](engineering/standards/changelog-standard.md): Keep a Changelog format
 - [`readme-standard.md`](engineering/standards/readme-standard.md): README structure and voice
-- [`ai-contract-spec.md`](engineering/standards/ai-contract-spec.md): the AI contract shipped in v3.0.0
+- [`ai-contract-spec.md`](engineering/standards/ai-contract-spec.md): the AI contract for v3.5.0
 - [`example-apps-standard.md`](engineering/standards/example-apps-standard.md): example app repositories
 
 ## Contributing, security and conduct

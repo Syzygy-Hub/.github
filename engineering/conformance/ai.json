@@ -1,0 +1,355 @@
+[
+  {
+    "layer": "ai",
+    "area": "request",
+    "id": "key-absent",
+    "given": {
+      "apiKey": null
+    },
+    "expect": {
+      "authorizationHeader": false
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "request",
+    "id": "insecure-http",
+    "given": {
+      "baseUrl": "http://example.com/v1"
+    },
+    "expect": {
+      "code": "invalid_request",
+      "requests": 0
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "request",
+    "id": "loopback-http",
+    "given": {
+      "baseUrl": "http://127.0.0.1/v1"
+    },
+    "expect": {
+      "allowed": true
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "request",
+    "id": "multi-part",
+    "given": {
+      "parts": [
+        "text",
+        "image"
+      ]
+    },
+    "expect": {
+      "content": "array"
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "request",
+    "id": "tool-choice-named",
+    "given": {
+      "toolChoice": "add"
+    },
+    "expect": {
+      "tool_choice": {
+        "type": "function",
+        "function": {
+          "name": "add"
+        }
+      }
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "request",
+    "id": "thinking-not-sent",
+    "given": {
+      "parts": [
+        "thinking",
+        "text"
+      ]
+    },
+    "expect": {
+      "content": "text only"
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "response",
+    "id": "unknown-finish",
+    "given": {
+      "finish_reason": "weird"
+    },
+    "expect": {
+      "finishReason": "unknown",
+      "rawFinishReason": "weird"
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "response",
+    "id": "bad-arguments",
+    "given": {
+      "arguments": "{oops"
+    },
+    "expect": {
+      "arguments": {},
+      "invalidArguments": "{oops"
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "response",
+    "id": "empty-arguments",
+    "given": {
+      "arguments": ""
+    },
+    "expect": {
+      "arguments": {},
+      "invalidArguments": null
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "stream",
+    "id": "done-once-last",
+    "given": {
+      "deltas": [
+        "Hel",
+        "lo"
+      ]
+    },
+    "expect": {
+      "text": "Hello",
+      "doneCount": 1,
+      "doneLast": true
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "stream",
+    "id": "parallel-tools",
+    "given": {
+      "calls": 2,
+      "interleaved": true
+    },
+    "expect": {
+      "toolCallEnds": 2,
+      "order": "index"
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "stream",
+    "id": "split-chunks",
+    "given": {
+      "split": "mid line and mid character"
+    },
+    "expect": {
+      "textIntact": true
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "stream",
+    "id": "interrupted",
+    "given": {
+      "finishReason": null,
+      "closed": true
+    },
+    "expect": {
+      "code": "stream_interrupted",
+      "doneCount": 0
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "stream",
+    "id": "usage",
+    "given": {
+      "include_usage": true
+    },
+    "expect": {
+      "usageEvent": true,
+      "responseHasUsage": true
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "error",
+    "id": "unauthorized",
+    "given": {
+      "status": 401
+    },
+    "expect": {
+      "code": "authentication"
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "error",
+    "id": "rate-limited",
+    "given": {
+      "status": 429,
+      "retryAfter": "2"
+    },
+    "expect": {
+      "code": "rate_limited",
+      "retryAfterMs": 2000
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "error",
+    "id": "context-length",
+    "given": {
+      "status": 400,
+      "errorCode": "context_length_exceeded"
+    },
+    "expect": {
+      "code": "context_length_exceeded"
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "error",
+    "id": "server",
+    "given": {
+      "status": 503
+    },
+    "expect": {
+      "code": "provider",
+      "status": 503
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "error",
+    "id": "redirect",
+    "given": {
+      "status": 302
+    },
+    "expect": {
+      "code": "provider",
+      "followed": false
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "error",
+    "id": "bad-body",
+    "given": {
+      "status": 200,
+      "body": "nope"
+    },
+    "expect": {
+      "code": "invalid_response"
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "agent",
+    "id": "round-trip",
+    "given": {
+      "toolCalls": 1
+    },
+    "expect": {
+      "stopReason": "completed",
+      "steps": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "agent",
+    "id": "max-steps",
+    "given": {
+      "maxSteps": 1,
+      "modelAlwaysCallsTool": true
+    },
+    "expect": {
+      "stopReason": "maxSteps",
+      "toolRuns": 0,
+      "status": "skipped"
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "agent",
+    "id": "token-limit",
+    "given": {
+      "maxTotalTokens": 1,
+      "modelAlwaysCallsTool": true
+    },
+    "expect": {
+      "stopReason": "tokenLimit",
+      "toolRuns": 0
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "agent",
+    "id": "denied",
+    "given": {
+      "requiresApproval": true,
+      "approver": false
+    },
+    "expect": {
+      "status": "denied",
+      "toolRuns": 0,
+      "continues": true
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "agent",
+    "id": "unknown-tool",
+    "given": {
+      "call": "missing"
+    },
+    "expect": {
+      "status": "notFound",
+      "continues": true
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "agent",
+    "id": "tool-throws",
+    "given": {
+      "throws": "secret detail"
+    },
+    "expect": {
+      "status": "error",
+      "sentToModel": "Tool execution failed"
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "agent",
+    "id": "tool-timeout",
+    "given": {
+      "timeoutMs": 10,
+      "toolSleepsMs": 500
+    },
+    "expect": {
+      "status": "timeout",
+      "continues": true
+    }
+  },
+  {
+    "layer": "ai",
+    "area": "agent",
+    "id": "cancel",
+    "given": {
+      "cancelDuring": "run"
+    },
+    "expect": {
+      "code": "cancelled"
+    }
+  }
+]

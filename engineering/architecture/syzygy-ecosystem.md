@@ -65,13 +65,12 @@ The ecosystem has 24 platform repositories (6 layers x 4 platforms: iOS, Android
 - **Role**: AI abstraction layer. Contracts only; no concrete provider ships in these repositories.
 - **Position**: Peer sibling. Depends only on Foundation contracts, **not** on Core or Services.
 - **Provides** (the shipped surface is defined in [`ai-contract-spec.md`](../standards/ai-contract-spec.md)):
-  - `LLMProvider`: `complete` and `stream`
-  - `AgentProtocol`: a single `run` entry point. No agent loop ships in 3.0.0.
-  - `RAGProvider`: `retrieve`
-  - `EmbeddingProvider`: `embed`
-  - `MemoryManager` and `NamespacedMemoryManager`: entry-based add, retrieve and clear, plus namespaced operations
-  - Also: `ToolCall` and `ToolCallResult`, `AIError`, `JSONValue` (`JsonValue` in Dart), and `AgentRequest.maxSteps` (default 10, clamped to at least 1)
-- **Tool and provider integration**: tools are passed on `LLMRequest.tools` and returned on `LLMResponse.toolCalls`. Concrete providers (for example OpenAI, Anthropic or Ollama adapters) are supplied by Services or the application layer, not by the AI repositories.
+  - `LLMProvider`: `complete` and `stream` (typed events)
+  - `OpenAICompatibleProvider` with an injectable transport
+  - `AgentProtocol` and `Agent`: a bounded tool loop (`maxSteps`, default 10, is the maximum number of model calls)
+  - `RAGProvider`, `EmbeddingProvider`, `MemoryManager` and `NamespacedMemoryManager`
+  - Also: `ContentPart`, `ToolDefinition`, `ToolCall`, `AIError` and `JSONValue` (`JsonValue` in Dart)
+- **Tool and provider integration**: requests carry `ToolDefinition`s; `Agent` runs `AgentTool`s. One OpenAI-compatible provider ships in the AI layer; other adapters are supplied by the application.
 - **MCP**: MCP is a design goal. No MCP integration is present in the shipped AI code.
 - **Status**: 3.0.0 shipped.
 
@@ -156,4 +155,4 @@ The machine-readable feed is `ecosystem/feed.json`, generated from the `syzygy.y
 ## Roadmap
 
 - **Flagship Example App**: reference implementation of the full stack (Foundation, UI, Core, Services and AI, composed via Base). 3.0.0 shipped.
-- **Future AI items** (not in 3.0.0): embedding batching, tool-call completion as a separate method, a defined agent loop with step-budget exhaustion behaviour, and RAG ingestion. See [`ai-contract-spec.md`](../standards/ai-contract-spec.md), section 5.
+- **Future AI items** (not in 3.5.0): embedding batching, RAG ingestion and MCP. See [`ai-contract-spec.md`](../standards/ai-contract-spec.md).

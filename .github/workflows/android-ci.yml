@@ -278,7 +278,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test-results
-          path: ${{ inputs.working_directory }}/${{ steps.paths.outputs.module_dir }}build/reports/tests/test
+          path: |
+            ${{ inputs.working_directory }}/${{ steps.paths.outputs.module_dir }}build/reports/tests/test
+            ${{ inputs.working_directory }}/${{ steps.paths.outputs.module_dir }}build/reports/tests/testDebugUnitTest
           if-no-files-found: warn
 
       - name: Coverage report

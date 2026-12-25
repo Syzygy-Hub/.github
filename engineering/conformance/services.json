@@ -1,0 +1,394 @@
+[
+  {
+    "layer": "services",
+    "area": "auth",
+    "id": "refresh-form",
+    "given": {
+      "refreshToken": "r1"
+    },
+    "expect": {
+      "method": "POST",
+      "contentType": "application/x-www-form-urlencoded",
+      "fields": {
+        "grant_type": "refresh_token",
+        "refresh_token": "r1"
+      }
+    }
+  },
+  {
+    "layer": "services",
+    "area": "auth",
+    "id": "refresh-keeps-token",
+    "given": {
+      "oldRefresh": "r1",
+      "response": {
+        "access_token": "a2",
+        "expires_in": "3600"
+      }
+    },
+    "expect": {
+      "access": "a2",
+      "refresh": "r1",
+      "hasExpiry": true
+    }
+  },
+  {
+    "layer": "services",
+    "area": "auth",
+    "id": "refresh-401",
+    "given": {
+      "status": 401
+    },
+    "expect": {
+      "state": "unauthenticated",
+      "stored": false
+    }
+  },
+  {
+    "layer": "services",
+    "area": "auth",
+    "id": "refresh-offline",
+    "given": {
+      "error": "offline",
+      "expired": true
+    },
+    "expect": {
+      "state": "expired",
+      "stored": true
+    }
+  },
+  {
+    "layer": "services",
+    "area": "auth",
+    "id": "refresh-503",
+    "given": {
+      "status": 503,
+      "expired": false
+    },
+    "expect": {
+      "state": "authenticated",
+      "stored": true
+    }
+  },
+  {
+    "layer": "services",
+    "area": "auth",
+    "id": "refresh-single-flight",
+    "given": {
+      "calls": 2
+    },
+    "expect": {
+      "requests": 1
+    }
+  },
+  {
+    "layer": "services",
+    "area": "auth",
+    "id": "refresh-signout",
+    "given": {
+      "signOutDuringRefresh": true
+    },
+    "expect": {
+      "state": "unauthenticated",
+      "stored": false
+    }
+  },
+  {
+    "layer": "services",
+    "area": "http",
+    "id": "retry-get",
+    "given": {
+      "method": "GET",
+      "status": 503,
+      "maxRetries": 3
+    },
+    "expect": {
+      "attempts": 4,
+      "throws": true
+    }
+  },
+  {
+    "layer": "services",
+    "area": "http",
+    "id": "retry-post",
+    "given": {
+      "method": "POST",
+      "status": 503,
+      "maxRetries": 3
+    },
+    "expect": {
+      "attempts": 1,
+      "throws": true
+    }
+  },
+  {
+    "layer": "services",
+    "area": "http",
+    "id": "retry-post-key",
+    "given": {
+      "method": "POST",
+      "status": 503,
+      "idempotencyKey": true,
+      "maxRetries": 1
+    },
+    "expect": {
+      "attempts": 2,
+      "throws": true
+    }
+  },
+  {
+    "layer": "services",
+    "area": "http",
+    "id": "retry-zero",
+    "given": {
+      "method": "GET",
+      "status": 503,
+      "maxRetries": 0
+    },
+    "expect": {
+      "attempts": 1,
+      "throws": true
+    }
+  },
+  {
+    "layer": "services",
+    "area": "http",
+    "id": "retry-501",
+    "given": {
+      "method": "GET",
+      "status": 501,
+      "maxRetries": 3
+    },
+    "expect": {
+      "attempts": 1,
+      "code": "server_error_501"
+    }
+  },
+  {
+    "layer": "services",
+    "area": "http",
+    "id": "http-422",
+    "given": {
+      "method": "GET",
+      "status": 422
+    },
+    "expect": {
+      "attempts": 1,
+      "code": "client_error_422"
+    }
+  },
+  {
+    "layer": "services",
+    "area": "auth-client",
+    "id": "authz-allowed",
+    "given": {
+      "url": "https://api.example.com/x",
+      "allowed": [
+        "api.example.com"
+      ]
+    },
+    "expect": {
+      "authorized": true
+    }
+  },
+  {
+    "layer": "services",
+    "area": "auth-client",
+    "id": "authz-other",
+    "given": {
+      "url": "https://evil.test/x",
+      "allowed": [
+        "api.example.com"
+      ]
+    },
+    "expect": {
+      "authorized": false
+    }
+  },
+  {
+    "layer": "services",
+    "area": "auth-client",
+    "id": "authz-http",
+    "given": {
+      "url": "http://api.example.com/x",
+      "allowed": [
+        "api.example.com"
+      ]
+    },
+    "expect": {
+      "authorized": false
+    }
+  },
+  {
+    "layer": "services",
+    "area": "auth-client",
+    "id": "authz-wildcard",
+    "given": {
+      "url": "https://example.com/x",
+      "allowed": [
+        "*.example.com"
+      ]
+    },
+    "expect": {
+      "authorized": false
+    }
+  },
+  {
+    "layer": "services",
+    "area": "auth-client",
+    "id": "authz-suffix",
+    "given": {
+      "url": "https://badexample.com/x",
+      "allowed": [
+        "*.example.com"
+      ]
+    },
+    "expect": {
+      "authorized": false
+    }
+  },
+  {
+    "layer": "services",
+    "area": "auth-client",
+    "id": "authz-401",
+    "given": {
+      "statuses": [
+        401,
+        401
+      ]
+    },
+    "expect": {
+      "attempts": 2,
+      "refreshes": 1,
+      "throws": true
+    }
+  },
+  {
+    "layer": "services",
+    "area": "config",
+    "id": "config-types",
+    "given": {
+      "json": {
+        "n": 5,
+        "d": 1.5,
+        "b": true,
+        "s": "5"
+      }
+    },
+    "expect": {
+      "int_n": 5,
+      "double_d": 1.5,
+      "bool_b": true,
+      "int_s": null,
+      "int_d": null
+    }
+  },
+  {
+    "layer": "services",
+    "area": "redaction",
+    "id": "redact-keys",
+    "given": {
+      "keys": [
+        "Authorization",
+        "X-API-Key",
+        "access_token",
+        "refreshToken",
+        "page"
+      ]
+    },
+    "expect": {
+      "redacted": [
+        true,
+        true,
+        true,
+        true,
+        false
+      ]
+    }
+  },
+  {
+    "layer": "services",
+    "area": "auth",
+    "id": "jwt-base64url",
+    "given": {
+      "payload": {
+        "exp": 2000000000,
+        "n": "??>"
+      }
+    },
+    "expect": {
+      "exp": 2000000000
+    }
+  },
+  {
+    "layer": "services",
+    "area": "push",
+    "id": "push-apns",
+    "given": {
+      "raw": {
+        "aps": {
+          "alert": {
+            "title": "T",
+            "body": "B"
+          }
+        },
+        "route": "/a",
+        "n": 1
+      }
+    },
+    "expect": {
+      "title": "T",
+      "body": "B",
+      "route": "/a",
+      "data": {
+        "route": "/a",
+        "n": "1"
+      }
+    }
+  },
+  {
+    "layer": "services",
+    "area": "push",
+    "id": "push-fcm",
+    "given": {
+      "raw": {
+        "notification": {
+          "title": "T",
+          "body": "B"
+        },
+        "data": {
+          "deeplink": "app://x"
+        }
+      }
+    },
+    "expect": {
+      "title": "T",
+      "body": "B",
+      "route": "app://x"
+    }
+  },
+  {
+    "layer": "services",
+    "area": "push",
+    "id": "push-cold-tap",
+    "given": {
+      "tapThenListen": true
+    },
+    "expect": {
+      "deliveries": 1
+    }
+  },
+  {
+    "layer": "services",
+    "area": "websocket",
+    "id": "ws-disconnect",
+    "given": {
+      "disconnect": true
+    },
+    "expect": {
+      "state": "disconnected",
+      "reconnects": 0,
+      "streamsOpen": true
+    }
+  }
+]

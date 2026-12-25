@@ -1,0 +1,253 @@
+[
+  {
+    "layer": "foundation",
+    "area": "storage",
+    "id": "missing-returns-default",
+    "given": {
+      "stored": null,
+      "default": "anon"
+    },
+    "expect": {
+      "value": "anon"
+    }
+  },
+  {
+    "layer": "foundation",
+    "area": "storage",
+    "id": "missing-no-default-returns-nothing",
+    "given": {
+      "stored": null
+    },
+    "expect": {
+      "value": null
+    }
+  },
+  {
+    "layer": "foundation",
+    "area": "storage",
+    "id": "round-trip",
+    "given": {
+      "set": "abc"
+    },
+    "expect": {
+      "value": "abc"
+    }
+  },
+  {
+    "layer": "foundation",
+    "area": "storage",
+    "id": "corrupt-value-fails",
+    "given": {
+      "storedRaw": "not-an-integer",
+      "keyType": "integer"
+    },
+    "expect": {
+      "errorCode": "decoding_failed"
+    }
+  },
+  {
+    "layer": "foundation",
+    "area": "storage",
+    "id": "remove-missing-succeeds",
+    "given": {
+      "remove": "absent"
+    },
+    "expect": {
+      "error": false
+    }
+  },
+  {
+    "layer": "foundation",
+    "area": "storage",
+    "id": "clear-empties",
+    "given": {
+      "set": "abc",
+      "then": "clear"
+    },
+    "expect": {
+      "value": null
+    }
+  },
+  {
+    "layer": "foundation",
+    "area": "analytics",
+    "id": "deep-equal-properties",
+    "given": {
+      "a": {
+        "tags": [
+          "x",
+          1
+        ]
+      },
+      "b": {
+        "tags": [
+          "x",
+          1
+        ]
+      }
+    },
+    "expect": {
+      "equal": true
+    }
+  },
+  {
+    "layer": "foundation",
+    "area": "analytics",
+    "id": "nested-difference",
+    "given": {
+      "a": {
+        "user": {
+          "age": 1
+        }
+      },
+      "b": {
+        "user": {
+          "age": 2
+        }
+      }
+    },
+    "expect": {
+      "equal": false
+    }
+  },
+  {
+    "layer": "foundation",
+    "area": "errors",
+    "id": "maps-network",
+    "given": {
+      "error": "network"
+    },
+    "expect": {
+      "code": "network_unavailable",
+      "severity": "error"
+    }
+  },
+  {
+    "layer": "foundation",
+    "area": "errors",
+    "id": "maps-authentication",
+    "given": {
+      "error": "authentication"
+    },
+    "expect": {
+      "code": "unauthenticated",
+      "severity": "error"
+    }
+  },
+  {
+    "layer": "foundation",
+    "area": "errors",
+    "id": "maps-not-found",
+    "given": {
+      "error": "not-found"
+    },
+    "expect": {
+      "code": "not_found",
+      "severity": "error"
+    }
+  },
+  {
+    "layer": "foundation",
+    "area": "errors",
+    "id": "maps-timeout",
+    "given": {
+      "error": "timeout"
+    },
+    "expect": {
+      "code": "timeout",
+      "severity": "error"
+    }
+  },
+  {
+    "layer": "foundation",
+    "area": "errors",
+    "id": "maps-cancelled",
+    "given": {
+      "error": "cancelled"
+    },
+    "expect": {
+      "code": "cancelled",
+      "severity": "info"
+    }
+  },
+  {
+    "layer": "foundation",
+    "area": "errors",
+    "id": "maps-unknown",
+    "given": {
+      "error": "unknown"
+    },
+    "expect": {
+      "code": "unknown",
+      "severity": "error"
+    }
+  },
+  {
+    "layer": "foundation",
+    "area": "id",
+    "id": "generate-unique",
+    "given": {
+      "count": 2
+    },
+    "expect": {
+      "unique": true,
+      "empty": false
+    }
+  },
+  {
+    "layer": "foundation",
+    "area": "version",
+    "id": "matches-manifest",
+    "given": {
+      "source": "syzygy.yml"
+    },
+    "expect": {
+      "equalsRuntimeConstant": true
+    }
+  },
+  {
+    "layer": "foundation",
+    "area": "websocket",
+    "id": "state-transitions",
+    "given": {
+      "actions": [
+        "connect",
+        "disconnect"
+      ]
+    },
+    "expect": {
+      "states": [
+        "disconnected",
+        "connected",
+        "disconnected"
+      ]
+    }
+  },
+  {
+    "layer": "foundation",
+    "area": "websocket",
+    "id": "send-before-connect-fails",
+    "given": {
+      "actions": [
+        "send"
+      ]
+    },
+    "expect": {
+      "error": true
+    }
+  },
+  {
+    "layer": "foundation",
+    "area": "websocket",
+    "id": "connect-after-dispose-fails",
+    "given": {
+      "actions": [
+        "dispose",
+        "connect"
+      ]
+    },
+    "expect": {
+      "error": true
+    }
+  }
+]

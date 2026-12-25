@@ -90,4 +90,4 @@ Input reference, library and app recipes for every platform, and the release rul
 
 ## Licence
 
-This repository is licensed under the MIT License. Copyright (c) 2026 Ayush Kumar Sethi. See [LICENSE](LICENSE).
+This repository is licensed under the MIT License. Copyright (c) 2026 [Ayush Kumar Sethi](https://github.com/aks5686). See [LICENSE](LICENSE).

@@ -22,6 +22,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Added the `build_ios_simulator` input (default `true`) to `ios-ci.yml`: SwiftPM packages that declare iOS are also built for the iOS Simulator.
+  - Callers affected: none need edits. Code inside `#if os(iOS)` is now compiled.
+- Added `syzygy.yml` validation and non-blocking format checks to the CI workflows.
+  - Callers affected: none. Manifests without `license:` are report-only.
+- Added the `validate_only` input to `rn-release.yml` and the `flutter_version` input to `flutter-release.yml`.
+  - Callers affected: none. React Native library callers move to the gate, validate, publish, release order.
+- Added `engineering/conformance/` (shared behaviour case format) and per-platform `gitignore-*.template` files.
+
+### Changed
+
+- Changed the default `flutter_version` in `flutter-ci.yml` and `flutter-release.yml` to `3.44.8`.
+  - Callers affected: none need edits. Pass `stable` to keep the previous behaviour.
+- Changed the coverage step in `android-ci.yml` so a repo without a `jacocoTestReport` task no longer fails, and the instrumented test upload path to cover submodules.
+  - Callers affected: none.
+- Changed the release and CI caller templates to use the CI gate, explicit permissions and no inherited secrets.
+- Changed the licence line and licence mentions to link the holder.
+
+### Fixed
+
+- Fixed pub.dev OIDC in `flutter-release.yml`: the token is now requested with `dart-lang/setup-dart`.
+  - Callers affected: none.
+
 ---
 
 ## [3.5.0] - 2026-10-23

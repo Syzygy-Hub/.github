@@ -1,12 +1,12 @@
 name: CI Gate (reusable)
 
-# Reusable CI gate. Opt-in only: a caller adopts it explicitly. No existing caller uses it.
+# Reusable CI gate. A caller adopts it explicitly; every library release caller should.
 # Verifies that the caller's CI workflow (ci_workflow_name) has a successful completed run
 # for the commit passed as `sha`. Call it from a `gate` job that the release job `needs`.
 #
 # Permissions: this is the ONLY Hub workflow that requests actions: read, at job level.
-# A called job cannot exceed the caller's grant, so the caller's top-level permissions
-# must also include actions: read. See docs/ and engineering/standards/release-standard.md.
+# A called job cannot exceed the caller's grant, so the caller job that uses this
+# workflow must grant actions: read and contents: read (job level is enough). See docs/ and engineering/standards/release-standard.md.
 #
 # Modes (ci_gate):
 #   off     - skipped. A ::notice:: and a summary row are written. CI status is not checked.

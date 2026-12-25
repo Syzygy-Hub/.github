@@ -1,6 +1,6 @@
 # Caller workflow: release for an Android app in no-publish mode. Copy to .github/workflows/release.yml.
 # Uses app-release.yml: validates the version, extracts the CHANGELOG and creates a GitHub Release.
-# It never publishes to a registry (no JitPack build). Fires on strict bare-semver tags only.
+# It never publishes to a registry. Fires on strict bare-semver tags only.
 # This caller runs no CI gate; see the commented block at the end to opt in.
 name: Release
 
@@ -16,14 +16,14 @@ jobs:
     permissions:
       contents: write
     uses: Syzygy-Hub/.github/.github/workflows/app-release.yml@main
-    # Passes the optional WEBSITE_DISPATCH_TOKEN (used only when notify_website_repo is set).
-    secrets: inherit
+    # Website notification (optional): set notify_website_repo and pass only that secret.
+    # with:
+    #   notify_website_repo: Syzygy-Hub/website
+    # secrets:
+    #   WEBSITE_DISPATCH_TOKEN: ${{ secrets.WEBSITE_DISPATCH_TOKEN }}
 
-# Optional CI gate (opt-in, commented out). Adopt by replacing the active `jobs:` block above with
-# the block below. The gate calls ci-gate.yml, which checks that CI passed on the tagged commit
-# (ci_gate defaults to enforce in ci-gate.yml). `release` then waits for `gate`.
+# Optional CI gate (opt-in, commented out). Replace the `release` job above with the block below.
 #
-# jobs:
 #   gate:
 #     permissions:
 #       actions: read
@@ -38,4 +38,3 @@ jobs:
 #     permissions:
 #       contents: write
 #     uses: Syzygy-Hub/.github/.github/workflows/app-release.yml@main
-#     secrets: inherit

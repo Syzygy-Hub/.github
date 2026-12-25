@@ -126,6 +126,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Validate syzygy.yml
+        shell: bash
+        env:
+          ORG_SHA: ${{ inputs.org_config_sha }}
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          if [ ! -f syzygy.yml ]; then
+            echo "::warning::No syzygy.yml at the repository root; manifest validation skipped."
+            exit 0
+          fi
+          DIR="$RUNNER_TEMP/syzygy-validate"
+          mkdir -p "$DIR"
+          BASE="https://raw.githubusercontent.com/Syzygy-Hub/.github/${ORG_SHA}/engineering"
+          curl -fsSL "$BASE/tooling/validate-syzygy/validate.py" -o "$DIR/validate.py"
+          curl -fsSL "$BASE/schema/syzygy.schema.json" -o "$DIR/syzygy.schema.json"
+          MODE=()
+          # Transitional: a manifest without `license:` predates the 3.5.0 shape and is
+          # reported only, so repos that have not migrated yet keep passing.
+          if ! grep -qE '^license:' syzygy.yml; then
+            echo "::warning::syzygy.yml uses the old shape (no 'license' key); validation is report-only."
+            MODE=(--report-only)
+          fi
+          python3 -I "$DIR/validate.py" --schema "$DIR/syzygy.schema.json" ${MODE[@]+"${MODE[@]}"} syzygy.yml
+
       - name: Detect npm lockfile
         id: lock
         shell: bash
@@ -204,6 +229,21 @@ jobs:
             echo "> :warning: No package-lock.json found. Dependencies were installed with \`npm install\` and are not reproducible." >> "$GITHUB_STEP_SUMMARY"
             npm install
             echo "mode=npm install (no lockfile)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Format check (warning only)
+        shell: bash
+        working-directory: ${{ inputs.working_directory }}
+        run: |
+          set -u
+          # The repo's own Prettier when installed, otherwise Prettier 3.
+          if [ -x node_modules/.bin/prettier ]; then PRETTIER=(node_modules/.bin/prettier); else PRETTIER=(npx --yes prettier@3); fi
+          LOG="$RUNNER_TEMP/prettier.log"
+          if git ls-files -z '*.ts' '*.tsx' '*.js' '*.jsx' | xargs -0 "${PRETTIER[@]}" --check > "$LOG" 2>&1; then
+            echo "Prettier: no findings."
+          else
+            cat "$LOG"
+            echo "::warning title=Format::Prettier check did not pass. Not blocking; see the step log."
           fi
 
       - name: Typecheck

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Syzygy-Hub/.github/blob/main/engineering/conformance/case.schema.json",
+  "title": "Syzygy shared behaviour cases",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "layer",
+      "area",
+      "id",
+      "given",
+      "expect"
+    ],
+    "properties": {
+      "layer": {
+        "type": "string",
+        "enum": [
+          "foundation",
+          "ui",
+          "core",
+          "services",
+          "ai",
+          "base"
+        ]
+      },
+      "area": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "given": {
+        "type": "object"
+      },
+      "expect": {
+        "type": "object"
+      }
+    }
+  }
+}

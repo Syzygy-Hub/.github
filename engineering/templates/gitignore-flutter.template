@@ -1,0 +1,47 @@
+# Syzygy .gitignore for Flutter and Dart. Copy to the repo root as .gitignore and keep repo-specific lines.
+# Libraries ignore pubspec.lock. Apps: delete that line and commit every lock file.
+
+# Operating system
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+
+# Coverage
+coverage/
+
+# Secrets and machine-local files
+local.properties
+.env
+.env.*
+!.env.example
+
+# Dart / Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+
+# Native projects (apps)
+.gradle/
+.kotlin/
+.swiftpm/
+xcuserdata/
+*.xcuserstate
+ios/Pods/
+*.keystore
+*.jks
+
+# Lock file (libraries only)
+pubspec.lock

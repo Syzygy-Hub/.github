@@ -64,4 +64,4 @@ This example versions independently of the Syzygy libraries. Releases are tagged
 
 ## License
 
-This repository is licensed under the MIT License. Copyright (c) 2026 Ayush Kumar Sethi. See [LICENSE](LICENSE).
+This repository is licensed under the MIT License. Copyright (c) 2026 [Ayush Kumar Sethi](https://github.com/aks5686). See [LICENSE](LICENSE).

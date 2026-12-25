@@ -50,6 +50,10 @@ name: iOS CI
 #                        eval. Example for syzygy-base-ios (a comment only; that
 #                        project is not changed here):
 #                          xcodebuild_extra_args: '-skipPackagePluginValidation'
+#   build_ios_simulator  'spm' only: also build for the iOS Simulator, so that
+#                        #if os(iOS) code compiles (swift build compiles for macOS
+#                        only). Skipped when Package.swift declares no iOS platform.
+#                        Default true.
 #   swiftlint_version    SwiftLint release, downloaded from GitHub Releases
 #                        (portable_swiftlint.zip). Default '0.59.1'. The download URL
 #                        embeds the version tag, and the installed binary's
@@ -78,6 +82,10 @@ name: iOS CI
 #   xcode: the org config is fetched only when the repo has no .swiftlint.yml.
 #          App layouts should copy the org config to the repo root and adapt its
 #          included paths to the app's source folders.
+#
+# MANIFEST AND FORMAT CHECKS
+#   syzygy.yml is validated with the Hub validator fetched at org_config_sha.
+#   The format check (swift format lint) only warns: it never fails the job.
 #
 # FAILURE POLICY
 #   No step masks build, lint or test failures (no `|| true`, no
@@ -155,6 +163,11 @@ on:
         type: string
         default: ''
         description: "Extra xcodebuild arguments for the build and test commands (project_type 'xcode'). Whitespace-split, no quoting. Example: '-skipPackagePluginValidation'."
+      build_ios_simulator:
+        required: false
+        type: boolean
+        default: true
+        description: "project_type 'spm' only: also build for the iOS Simulator when Package.swift declares an iOS platform."
       swiftlint_version:
         required: false
         type: string
@@ -190,6 +203,31 @@ jobs:
       COVERAGE: ${{ inputs.coverage }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Validate syzygy.yml
+        shell: bash
+        env:
+          ORG_SHA: ${{ inputs.org_config_sha }}
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          if [ ! -f syzygy.yml ]; then
+            echo "::warning::No syzygy.yml at the repository root; manifest validation skipped."
+            exit 0
+          fi
+          DIR="$RUNNER_TEMP/syzygy-validate"
+          mkdir -p "$DIR"
+          BASE="https://raw.githubusercontent.com/Syzygy-Hub/.github/${ORG_SHA}/engineering"
+          curl -fsSL "$BASE/tooling/validate-syzygy/validate.py" -o "$DIR/validate.py"
+          curl -fsSL "$BASE/schema/syzygy.schema.json" -o "$DIR/syzygy.schema.json"
+          MODE=()
+          # Transitional: a manifest without `license:` predates the 3.5.0 shape and is
+          # reported only, so repos that have not migrated yet keep passing.
+          if ! grep -qE '^license:' syzygy.yml; then
+            echo "::warning::syzygy.yml uses the old shape (no 'license' key); validation is report-only."
+            MODE=(--report-only)
+          fi
+          python3 -I "$DIR/validate.py" --schema "$DIR/syzygy.schema.json" ${MODE[@]+"${MODE[@]}"} syzygy.yml
 
       - name: Validate inputs
         run: |
@@ -388,6 +426,22 @@ jobs:
       - name: Lint
         run: swiftlint --config .swiftlint.yml
 
+      - name: Format check (warning only)
+        run: |
+          set -u
+          if ! swift format --version >/dev/null 2>&1; then
+            echo "::notice::swift format is not available in this toolchain; format check skipped."
+            exit 0
+          fi
+          LOG="$RUNNER_TEMP/swift-format.log"
+          CONFIG='{"version":1,"indentation":{"spaces":4},"lineLength":120}'
+          if git ls-files -z '*.swift' | xargs -0 swift format lint --strict --configuration "$CONFIG" > "$LOG" 2>&1; then
+            echo "swift format: no findings."
+          else
+            head -n 200 "$LOG"
+            echo "::warning title=Format::swift format reported $(grep -cE '(warning|error):' "$LOG") finding(s). Not blocking; see the step log."
+          fi
+
       - name: Cache SwiftPM build
         if: ${{ inputs.project_type == 'spm' }}
         uses: actions/cache@v4
@@ -409,6 +463,38 @@ jobs:
       - name: Build (SPM)
         if: ${{ inputs.project_type == 'spm' }}
         run: swift build
+
+      - name: Build for iOS Simulator (SPM)
+        if: ${{ inputs.project_type == 'spm' && inputs.build_ios_simulator }}
+        run: |
+          set -euo pipefail
+          SUPPORTS_IOS=$(swift package dump-package | python3 -c 'import json,sys; print("true" if any(p.get("platformName")=="ios" for p in json.load(sys.stdin).get("platforms") or []) else "false")')
+          if [ "$SUPPORTS_IOS" != "true" ]; then
+            echo "Package.swift declares no iOS platform; iOS Simulator build skipped."
+            exit 0
+          fi
+          # Prefer the aggregate <name>-Package scheme; otherwise build every scheme.
+          xcodebuild -list -json > "$RUNNER_TEMP/schemes.json"
+          python3 - "$RUNNER_TEMP/schemes.json" > "$RUNNER_TEMP/schemes.txt" <<'PY'
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          schemes = (d.get("workspace") or d.get("project") or {}).get("schemes") or []
+          pkg = [s for s in schemes if s.endswith("-Package")]
+          print("\n".join(pkg[:1] or schemes))
+          PY
+          if [ ! -s "$RUNNER_TEMP/schemes.txt" ]; then
+            echo "::error::xcodebuild -list found no scheme for the iOS Simulator build."
+            exit 1
+          fi
+          while IFS= read -r SCHEME; do
+            echo "Building scheme $SCHEME for the iOS Simulator"
+            xcodebuild build \
+              -scheme "$SCHEME" \
+              -destination 'generic/platform=iOS Simulator' \
+              -derivedDataPath "$RUNNER_TEMP/ios-simulator-dd" \
+              -quiet \
+              CODE_SIGNING_ALLOWED=NO < /dev/null
+          done < "$RUNNER_TEMP/schemes.txt"
 
       - name: Build (Xcode)
         if: ${{ inputs.project_type == 'xcode' }}

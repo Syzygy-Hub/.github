@@ -343,5 +343,5 @@ One line.
 ```markdown
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT, [Ayush Kumar Sethi](https://github.com/aks5686). See [LICENSE](LICENSE).
 ```

@@ -21,8 +21,12 @@ on:
         description: Allow a release when CHANGELOG.md has no entry for the version (generic notes are used).
         type: boolean
         default: false
+      flutter_version:
+        description: "Flutter version (e.g. 3.44.8) or channel (stable, beta, master) used to publish."
+        type: string
+        default: '3.44.8'
       pub_auth:
-        description: "'credentials' (default) uses the PUB_CREDENTIALS secret. 'oidc' uses pub.dev automated publishing (must be enabled per package on pub.dev first). oidc is prepared but NOT enabled by any caller."
+        description: "'credentials' (default) uses the PUB_CREDENTIALS secret. 'oidc' uses pub.dev automated publishing (must be enabled per package on pub.dev first). The caller must grant id-token: write for oidc."
         type: string
         default: credentials
       notify_website_repo:
@@ -120,10 +124,24 @@ jobs:
             fi
           fi
 
-      - name: Set up Flutter
+      # setup-dart requests the GitHub OIDC token and registers it for pub.dev
+      # (PUB_TOKEN). flutter-action does not do this. Must run before Flutter setup
+      # so that Flutter's own dart is first on PATH afterwards.
+      - name: Set up pub.dev OIDC token (pub_auth=oidc)
+        if: ${{ inputs.pub_auth == 'oidc' }}
+        uses: dart-lang/setup-dart@v1
+
+      - name: Set up Flutter (channel)
+        if: ${{ inputs.flutter_version == 'stable' || inputs.flutter_version == 'beta' || inputs.flutter_version == 'master' }}
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          channel: ${{ inputs.flutter_version }}
+
+      - name: Set up Flutter (version)
+        if: ${{ inputs.flutter_version != 'stable' && inputs.flutter_version != 'beta' && inputs.flutter_version != 'master' }}
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ inputs.flutter_version }}
 
       - name: Setup pub credentials (pub_auth=credentials)
         if: ${{ inputs.pub_auth == 'credentials' }}

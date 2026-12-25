@@ -12,6 +12,9 @@ name: Android CI
 #   org_config_sha        Ref of Syzygy-Hub/.github used to fetch tooling configs.
 #                         Default 'main'.
 #   coverage              Run jacocoTestReport and post a summary. Default true.
+#                         Uses the repo's own task when it has one. A JVM module
+#                         without it gets the jacoco plugin from a temporary init
+#                         script. Otherwise the step warns and is skipped.
 #   upload_artifacts      Upload test reports as an artifact. Default true.
 # Android-specific:
 #   java_version          JDK for setup-java (temurin). Default '21'. Library repos
@@ -45,9 +48,8 @@ name: Android CI
 #                         entries that the default branch would not produce.
 #
 # TASK REQUIREMENTS IN THE CONSUMING REPO
-#   jacocoTestReport  must exist when coverage is true (add the jacoco plugin in
-#                     build.gradle.kts). A missing task fails the coverage step
-#                     with Gradle's "Task not found" error.
+#   jacocoTestReport  optional (see coverage above). Android (AGP) modules need
+#                     their own task to report coverage.
 #   publishToMavenLocal must exist when validate_publishing is true.
 #   lint              must exist when run_lint is true.
 #
@@ -155,6 +157,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Validate syzygy.yml
+        shell: bash
+        env:
+          ORG_SHA: ${{ inputs.org_config_sha }}
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          if [ ! -f syzygy.yml ]; then
+            echo "::warning::No syzygy.yml at the repository root; manifest validation skipped."
+            exit 0
+          fi
+          DIR="$RUNNER_TEMP/syzygy-validate"
+          mkdir -p "$DIR"
+          BASE="https://raw.githubusercontent.com/Syzygy-Hub/.github/${ORG_SHA}/engineering"
+          curl -fsSL "$BASE/tooling/validate-syzygy/validate.py" -o "$DIR/validate.py"
+          curl -fsSL "$BASE/schema/syzygy.schema.json" -o "$DIR/syzygy.schema.json"
+          MODE=()
+          # Transitional: a manifest without `license:` predates the 3.5.0 shape and is
+          # reported only, so repos that have not migrated yet keep passing.
+          if ! grep -qE '^license:' syzygy.yml; then
+            echo "::warning::syzygy.yml uses the old shape (no 'license' key); validation is report-only."
+            MODE=(--report-only)
+          fi
+          python3 -I "$DIR/validate.py" --schema "$DIR/syzygy.schema.json" ${MODE[@]+"${MODE[@]}"} syzygy.yml
+
       - name: Validate inputs and resolve task paths
         id: paths
         run: |
@@ -261,8 +288,26 @@ jobs:
           MODDIR: ${{ steps.paths.outputs.module_dir }}
         run: |
           set -eu
-          # Fails clearly ("Task 'jacocoTestReport' not found") if the repo lacks the task.
-          ./gradlew "${TASK_PREFIX}jacocoTestReport"
+          TASK="${TASK_PREFIX}jacocoTestReport"
+          if ./gradlew -q help --task "$TASK" >/dev/null 2>&1; then
+            ./gradlew "$TASK"
+          else
+            # No jacoco task in the repo: add the plugin to JVM projects for this run only.
+            INIT="$RUNNER_TEMP/syzygy-jacoco.init.gradle"
+            cat > "$INIT" <<'GRADLE'
+          allprojects {
+              pluginManager.withPlugin('java') {
+                  pluginManager.apply('jacoco')
+                  tasks.withType(JacocoReport).configureEach { reports.xml.required = true }
+              }
+          }
+          GRADLE
+            if ! ./gradlew -q --init-script "$INIT" help --task "$TASK" >/dev/null 2>&1; then
+              echo "::warning::No jacocoTestReport task and no JVM module to add one to; coverage skipped."
+              exit 0
+            fi
+            ./gradlew --init-script "$INIT" "${TASK_PREFIX}test" "$TASK"
+          fi
           {
             echo "## Coverage Report"
             echo ""
@@ -337,5 +382,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: instrumented-test-results
-          path: ${{ inputs.working_directory }}/${{ steps.paths.outputs.module_dir }}build/reports/androidTests/connected
+          # '**' also covers module ':' on a multi-module repo (e.g. app/build/...).
+          path: ${{ inputs.working_directory }}/${{ steps.paths.outputs.module_dir }}**/build/reports/androidTests
           if-no-files-found: warn

@@ -8,6 +8,9 @@ on:
     branches: ['**']
     tags-ignore: ['*']
 
+permissions:
+  contents: read
+
 jobs:
   ci:
     uses: Syzygy-Hub/.github/.github/workflows/android-ci.yml@main
@@ -16,7 +19,7 @@ jobs:
       working_directory: '.'
       runner: ubuntu-latest
       java_version: '21'
-      module: 'app'
+      module: ':app'
       instrumented_tests: false
       coverage: true
       upload_artifacts: true

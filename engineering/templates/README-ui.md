@@ -95,4 +95,4 @@ See the [Syzygy Release Standard](https://github.com/Syzygy-Hub/.github/blob/mai
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT, [Ayush Kumar Sethi](https://github.com/aks5686). See [LICENSE](LICENSE).

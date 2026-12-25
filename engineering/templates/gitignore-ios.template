@@ -1,0 +1,39 @@
+# Syzygy .gitignore for iOS. Copy to the repo root as .gitignore and keep repo-specific lines.
+# SwiftPM libraries ignore Package.resolved. Apps: delete that line and commit every lock file.
+
+# Operating system
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+
+# Coverage
+coverage/
+
+# Secrets and machine-local files
+local.properties
+.env
+.env.*
+!.env.example
+
+# Swift / Xcode
+.build/
+.swiftpm/
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcresult
+
+# Lock file (libraries only)
+Package.resolved

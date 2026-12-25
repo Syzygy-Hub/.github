@@ -26,8 +26,10 @@ Callers pin the Hub ref in `uses:`, for example `uses: Syzygy-Hub/.github/.githu
 ## Common conventions
 
 - **Failure policy (CI):** no build, lint, analysis or test failure is masked. There is no `|| true`, `continue-on-error` or `xcpretty` pipe. Only the coverage and summary steps tolerate missing output, and they emit `::warning::` annotations.
+- **Manifest check (CI):** every CI workflow validates the root `syzygy.yml` with the validator and schema fetched at `org_config_sha`. A manifest without a `license:` key (the old shape) is reported only.
+- **Format check (CI):** `swift format lint` (iOS), Prettier (RN) and `dart format` (Flutter) emit a `::warning::` and never fail the job. Android relies on `ktlintCheck`, which does fail.
 - **Concurrency (CI):** each CI workflow cancels superseded runs for the same workflow and ref.
-- **Permissions:** CI workflows use `contents: read`. Release `validate` jobs use `contents: read`. Release jobs use `contents: write` (`id-token: write` on Flutter only). Only `ci-gate.yml` requests `actions: read`, and only when a caller adopts it.
+- **Permissions:** CI workflows use `contents: read`. Release `validate` jobs use `contents: read`. Release jobs use `contents: write` (`id-token: write` on Flutter only). Only `ci-gate.yml` requests `actions: read`.
 - **Common inputs:** every CI workflow accepts `working_directory` (default `.`), `runner`, `org_config_sha` (default `main`), `coverage` and `upload_artifacts`. Release workflows have no `working_directory` or `runner` input. Their jobs run on fixed labels: `ubuntu-latest` for `validate` and most release jobs, `macos-latest` for the `ios-release.yml` release job.
 
 ---
@@ -51,6 +53,7 @@ Callers pin the Hub ref in `uses:`, for example `uses: Syzygy-Hub/.github/.githu
 | `ios_simulator_device` | string | `''` | `project_type: xcode` | Simulator device name. Empty means auto-detect. |
 | `ios_simulator_os` | string | `''` | `project_type: xcode` | Simulator iOS version. Empty means auto-detect. Must be installed on the runner image. |
 | `xcodebuild_extra_args` | string | `''` | `project_type: xcode` | Extra `xcodebuild` arguments for the build and test commands. Whitespace-split, no quoting. Example: `-skipPackagePluginValidation`. |
+| `build_ios_simulator` | boolean | `true` | `project_type: spm` | Also builds for the iOS Simulator, so `#if os(iOS)` code compiles. Skipped when `Package.swift` declares no iOS platform. |
 | `swiftlint_version` | string | `0.59.1` | all | SwiftLint release downloaded from GitHub Releases (`portable_swiftlint.zip`). The installed `swiftlint version` must equal this value. The release publishes no checksum asset, so the pin is by version only. |
 
 **Simulator auto-detect (`project_type: xcode`, both fields empty):** the step selects the newest iOS runtime available to the chosen Xcode, then the newest iPhone on that runtime (highest generation, then Pro Max > Pro > Plus > base). Setting one field keeps the other on auto. Explicit values must be installed on the image. The resolved destination is written to the job summary. The job fails with `::error::` if no matching iPhone is found. With `project_type: spm`, no simulator is selected.
@@ -67,7 +70,7 @@ Callers pin the Hub ref in `uses:`, for example `uses: Syzygy-Hub/.github/.githu
 | `working_directory` | string | `.` | all | Directory containing `gradlew`. |
 | `runner` | string | `ubuntu-latest` | all | Linux runner. Required for `instrumented_tests`. |
 | `org_config_sha` | string | `main` | all | As above. |
-| `coverage` | boolean | `true` | all | Runs `jacocoTestReport` and posts a summary. The consuming repo must define the task. |
+| `coverage` | boolean | `true` | all | Runs `jacocoTestReport` and posts a summary. Without that task, JVM modules get the jacoco plugin for the run; other modules are skipped with a warning. |
 | `upload_artifacts` | boolean | `true` | all | Upload test reports. |
 | `run_lint` | boolean | `false` | all | Runs `lint`. Opt-in because it can surface new failures. The repo must define `lint`. |
 | `validate_publishing` | boolean | `false` | `project_type: library` | Runs `publishToMavenLocal`. Setting it with `app` fails the job early. |
@@ -107,7 +110,7 @@ The ktlint editorconfig is fetched to `<repo root>/.editorconfig` only when the 
 | `org_config_sha` | string | `main` | all | As above. |
 | `coverage` | boolean | `true` | all | Tests with coverage and a summary. |
 | `upload_artifacts` | boolean | `true` | all | Upload `coverage/`. |
-| `flutter_version` | string | `stable` | Flutter repos | Channel (`stable`, `beta`, `master`) or a pinned version such as `3.35.0`. Ignored for pure-Dart repos. |
+| `flutter_version` | string | `3.44.8` | Flutter repos | A pinned version, or a channel (`stable`, `beta`, `master`). Ignored for pure-Dart repos. |
 | `dart_sdk_version` | string | `''` | pure-Dart repos | Pinned Dart SDK (e.g. `3.9.0`). Empty means latest stable. Ignored for Flutter repos. |
 | `use_local_analysis_options` | boolean | `false` | all | Default `false`: the Hub config overwrites any repo-root `analysis_options.yaml`. `true`: keep a local file, and fetch the Hub config only when none exists. |
 | `build_smoke_android` | boolean | `false` | Flutter repos | Runs `flutter build apk --debug` (requires `android/`). |
@@ -131,6 +134,8 @@ on:
   push:
     branches: ['**']
     tags-ignore: ['*']
+permissions:
+  contents: read
 jobs:
   ci:
     uses: Syzygy-Hub/.github/.github/workflows/ios-ci.yml@main
@@ -231,7 +236,7 @@ jobs:
   ci:
     uses: Syzygy-Hub/.github/.github/workflows/flutter-ci.yml@main
     with:
-      flutter_version: '3.35.0'   # or 'stable'
+      flutter_version: '3.44.8'   # default; or 'stable'
       build_smoke_android: true
       build_smoke_ios: true
 ```
@@ -249,11 +254,13 @@ All five release workflows share one flow:
 1. **`validate`** checks the tag and `syzygy.yml`, and for Flutter also `pub_auth`. It requests `contents: read` only and never receives secrets.
 2. **`release`** (`needs: validate`) extracts the CHANGELOG entry, asserts `pubspec.yaml` (Flutter), publishes where applicable, creates the GitHub Release and, if configured, notifies a website repo. It requests `contents: write`. Flutter also requests `id-token: write`, which is inert unless `pub_auth: oidc`. The other workflows request no `id-token`.
 
-Each caller's own `release.yml` owns the `push: tags` trigger and calls the Hub workflow with `secrets: inherit`. The caller grants `contents: write` (and `id-token: write` for Flutter) at workflow level. All 20 release callers already do.
+Each caller's own `release.yml` owns the `push: tags` trigger, sets `permissions: {}` at workflow level and grants per job: `contents: write` for release jobs, plus `id-token: write` for Flutter and for the React Native `publish-npm` job. Secrets are not inherited; a caller that wants the website notification passes `WEBSITE_DISPATCH_TOKEN` explicitly.
 
-**Compatibility.** The release workflows have no `ci_gate` or `skip_ci_gate` input and do not check CI. `ci_workflow_name` is still accepted and ignored, so existing callers do not break. Any input not listed in the table below is rejected by GitHub when the workflow starts, so callers must pass only listed inputs.
+**Order for library releases.** `gate` (`ci-gate.yml`) → `release`. React Native: `gate` → `validate` (`rn-release.yml` with `validate_only: true`) → `publish-npm` → `release`. The package is published before the GitHub Release is created.
 
-**The CI gate is opt-in and sits in the caller.** To gate a release on CI, the caller adds a `gate` job that calls `ci-gate.yml` with `permissions: actions: read` at job level, and makes `release` depend on it (`needs: gate`). The release templates in `engineering/templates/` show this block commented out. The gate policy itself is in the gate section of `engineering/standards/release-standard.md`.
+**Compatibility.** The release workflows have no `ci_gate` or `skip_ci_gate` input and do not check CI. `ci_workflow_name` is still accepted and ignored, so existing callers do not break. Callers that still use `secrets: inherit`, or grant `id-token: write` where it is not needed, keep working. Any input not listed in the table below is rejected by GitHub when the workflow starts.
+
+**The CI gate sits in the caller.** The `gate` job grants `actions: read` and `contents: read` at job level and `release` lists `needs: gate`. The library templates in `engineering/templates/` include it; the app templates show it commented out. The gate policy is in `engineering/standards/release-standard.md`.
 
 **Who publishes.** Registry publishing is platform-specific. Flutter publishes to pub.dev inside `flutter-release.yml`. React Native publishes to npm from each caller's own `publish-npm` job, because npm OIDC trusted publishing needs the caller's workflow file. iOS (SPM) and Android (JitPack) publish nothing beyond the GitHub Release, since the tag is the artefact. Apps (`app-release.yml`) publish nothing.
 
@@ -271,7 +278,7 @@ The release notes are the body of the `## [<version>]` section, excluding the he
 
 ### Website notification (optional, off by default)
 
-- **Inputs:** `notify_website_repo` (string, default `''`, meaning off). Secret: `WEBSITE_DISPATCH_TOKEN`, optional, declared with `required: false`. It reaches the workflow only through `secrets: inherit`.
+- **Inputs:** `notify_website_repo` (string, default `''`, meaning off). Secret: `WEBSITE_DISPATCH_TOKEN`, optional, declared with `required: false`. The caller passes it explicitly under `secrets:`.
 - **When it runs:** only after the GitHub Release is created, and only if `notify_website_repo` is set and the token is passed. The step sends `POST https://api.github.com/repos/<notify_website_repo>/dispatches` with `event_type: syzygy-release` and `client_payload: { repo, tag, version }`. `repo` is the caller's `owner/repo`. `tag` and `version` are the bare semver.
 - **Failure handling:** a missing token skips the step silently. An invalid repo name, a response other than HTTP 204, or a network error emits `::warning::` and the release still succeeds.
 - **Permissions:** the step runs inside the existing `release` job and adds none. The token needs permission to create repository dispatch events on the target repo (for a fine-grained token, `contents: write` on that repo).
@@ -285,7 +292,8 @@ jobs:
     uses: Syzygy-Hub/.github/.github/workflows/ios-release.yml@main
     with:
       notify_website_repo: Syzygy-Hub/website
-    secrets: inherit
+    secrets:
+      WEBSITE_DISPATCH_TOKEN: ${{ secrets.WEBSITE_DISPATCH_TOKEN }}
 ```
 
 ### Per-workflow release inputs
@@ -294,11 +302,11 @@ jobs:
 |---|---|---|---|
 | `ios-release.yml` | `allow_empty_notes`, `notify_website_repo`, `ci_workflow_name` (accepted, ignored) | `WEBSITE_DISPATCH_TOKEN` (optional) | None. The git tag is the release. |
 | `android-release.yml` | as above | as above | None. JitPack builds from the tag. |
-| `rn-release.yml` | as above; output `version` | as above | None in this workflow. npm is published from the caller's own `publish-npm` job, because npm OIDC trusted publishing requires the caller's workflow file as `job_workflow_ref`. This workflow requests no `id-token`. |
-| `flutter-release.yml` | as above, plus `pub_auth` (`credentials` default, or `oidc`) | `PUB_CREDENTIALS` (credentials mode), `WEBSITE_DISPATCH_TOKEN` (optional) | pub.dev. `credentials` runs `flutter pub publish --force`. `oidc` runs `dart pub publish --force` and needs `id-token: write`. `oidc` is prepared but no caller enables it. |
+| `rn-release.yml` | as above, plus `validate_only` (default `false`: checks only, creates nothing); output `version` | as above | None in this workflow. npm is published from the caller's own `publish-npm` job, because npm OIDC trusted publishing requires the caller's workflow file as `job_workflow_ref`. This workflow requests no `id-token`. |
+| `flutter-release.yml` | as above, plus `pub_auth` (`credentials` default, or `oidc`) and `flutter_version` (default `3.44.8`) | `PUB_CREDENTIALS` (credentials mode), `WEBSITE_DISPATCH_TOKEN` (optional) | pub.dev. `credentials` runs `flutter pub publish --force`. `oidc` runs `dart pub publish --force` and needs `id-token: write`. Library callers use `oidc`; `credentials` remains for callers that have not moved. |
 | `app-release.yml` | `allow_empty_notes`, `notify_website_repo`, `ci_workflow_name` (accepted, ignored) | `WEBSITE_DISPATCH_TOKEN` (optional) | None. |
 
-For `pub_auth: oidc`, automated publishing must be enabled per package on pub.dev first. Verify that pub.dev accepts the reusable-workflow token before any caller switches. The propagation check after publish is a warning, not a failure.
+For `pub_auth: oidc`, automated publishing must be enabled per package on pub.dev first. The workflow runs `dart-lang/setup-dart` to request the token. The propagation check after publish is a warning, not a failure.
 
 ---
 ## High deployment targets (iOS)

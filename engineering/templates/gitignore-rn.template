@@ -1,0 +1,48 @@
+# Syzygy .gitignore for React Native. Copy to the repo root as .gitignore and keep repo-specific lines.
+# package-lock.json is COMMITTED (libraries and apps). Apps also commit Podfile.lock.
+
+# Operating system
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+
+# Coverage
+coverage/
+
+# Secrets and machine-local files
+local.properties
+.env
+.env.*
+!.env.example
+
+# Node / React Native
+node_modules/
+lib/
+dist/
+build/
+*.tsbuildinfo
+*.tgz
+npm-debug.log*
+.metro-health-check*
+
+# Native projects (apps)
+.gradle/
+.kotlin/
+.cxx/
+xcuserdata/
+*.xcuserstate
+.xcode.env.local
+ios/Pods/
+*.keystore
+!debug.keystore

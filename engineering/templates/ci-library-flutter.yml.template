@@ -9,13 +9,16 @@ on:
     branches: ['**']
     tags-ignore: ['*']
 
+permissions:
+  contents: read
+
 jobs:
   ci:
     uses: Syzygy-Hub/.github/.github/workflows/flutter-ci.yml@main
     with:
       working_directory: '.'
       runner: ubuntu-latest
-      flutter_version: 'stable'
+      flutter_version: '3.44.8'
       dart_sdk_version: 'stable'
       coverage: true
       upload_artifacts: true

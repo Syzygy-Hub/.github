@@ -105,8 +105,8 @@ if the team actually merges into them. Confirm the plan supports the ruleset typ
 - [ ] For each package, on pub.dev open the package admin page, then Automated publishing.
 - [ ] Set the repository to `Syzygy-Hub/<repo>` and the tag pattern to match bare semver tags
       (for example `{{version}}`, matching the tag format in release-standard).
-- [ ] Until enabled, `flutter-release.yml` keeps its default `pub_auth: credentials` path. Do not
-      change the caller input until this item is done and verified.
+- [ ] Do this before the package's next release: the caller sets `pub_auth: oidc`. After one
+      successful OIDC release of every package, delete the `PUB_CREDENTIALS` secret.
 
 ## 7. npm trusted publishing (per React Native package)
 

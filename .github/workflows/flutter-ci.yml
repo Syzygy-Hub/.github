@@ -11,7 +11,7 @@ on:
       flutter_version:
         required: false
         type: string
-        default: 'stable'
+        default: '3.44.8'
         description: 'Flutter version (e.g. 3.35.0) or channel (stable, beta, master). Only used for Flutter repos. Channel names select the latest build on that channel.'
       dart_sdk_version:
         required: false
@@ -100,6 +100,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Validate syzygy.yml
+        shell: bash
+        env:
+          ORG_SHA: ${{ inputs.org_config_sha }}
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          if [ ! -f syzygy.yml ]; then
+            echo "::warning::No syzygy.yml at the repository root; manifest validation skipped."
+            exit 0
+          fi
+          DIR="$RUNNER_TEMP/syzygy-validate"
+          mkdir -p "$DIR"
+          BASE="https://raw.githubusercontent.com/Syzygy-Hub/.github/${ORG_SHA}/engineering"
+          curl -fsSL "$BASE/tooling/validate-syzygy/validate.py" -o "$DIR/validate.py"
+          curl -fsSL "$BASE/schema/syzygy.schema.json" -o "$DIR/syzygy.schema.json"
+          MODE=()
+          # Transitional: a manifest without `license:` predates the 3.5.0 shape and is
+          # reported only, so repos that have not migrated yet keep passing.
+          if ! grep -qE '^license:' syzygy.yml; then
+            echo "::warning::syzygy.yml uses the old shape (no 'license' key); validation is report-only."
+            MODE=(--report-only)
+          fi
+          python3 -I "$DIR/validate.py" --schema "$DIR/syzygy.schema.json" ${MODE[@]+"${MODE[@]}"} syzygy.yml
+
       # --- Flutter setup (Flutter repos only) ---
       # subosito/flutter-action takes either a version or a channel. Channel names
       # go in `channel`; anything else is passed as `flutter-version`.
@@ -179,6 +204,19 @@ jobs:
         shell: bash
         working-directory: ${{ inputs.working_directory }}
         run: dart pub get
+
+      - name: Format check (warning only)
+        shell: bash
+        working-directory: ${{ inputs.working_directory }}
+        run: |
+          set -u
+          LOG="$RUNNER_TEMP/dart-format.log"
+          if git ls-files -z '*.dart' | xargs -0 dart format --output=none --set-exit-if-changed > "$LOG" 2>&1; then
+            echo "dart format: no findings."
+          else
+            cat "$LOG"
+            echo "::warning title=Format::dart format would change $(grep -c '^Changed ' "$LOG") file(s). Not blocking; see the step log."
+          fi
 
       - name: Analyze (Flutter)
         if: ${{ needs.detect.outputs.type == 'flutter' }}

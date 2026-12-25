@@ -81,8 +81,6 @@ Rules:
 - SwiftPM libraries and Dart/Flutter libraries do **not** commit `Package.resolved` or `pubspec.lock`. Libraries are consumed through version ranges, so a committed lock file only adds noise and can mask resolution problems in consumers.
 - Apps commit every lock file, including `Podfile.lock`, so builds are reproducible.
 
-Audit note (workspace snapshot): `UI Libraries/ios/src/syzygy-ui-ios/Package.resolved` and `UI Libraries/flutter/src/syzygy-ui-flutter/pubspec.lock` are present in the working trees of two library repos. They do not match this policy and need removal from the tracked files in those repos. This document does not change those repos; the owners must act on it.
-
 ---
 
 ## Required CI recipes: library versus app
@@ -94,7 +92,7 @@ Caller workflows for each platform are provided as templates in [`engineering/te
 
 Differences:
 
-- **Library** CI runs the build, lint, unit tests and coverage. It does not run device or simulator smoke tests unless the library explicitly needs them. Release creates the GitHub Release. Registry publishing is platform-specific. Flutter publishes to pub.dev inside `flutter-release.yml`. React Native publishes to npm from each caller's own `publish-npm` job, because npm OIDC trusted publishing needs the caller's workflow file. iOS (SPM) and Android (JitPack) publish nothing beyond the GitHub Release, since the tag is the artefact. Apps (`app-release.yml`) publish nothing.
+- **Library** CI runs the build, lint, unit tests and coverage. iOS libraries are also built for the iOS Simulator, and UI Android runs instrumented tests. CI also validates `syzygy.yml` and runs a non-blocking format check. Release creates the GitHub Release. Registry publishing is platform-specific. Flutter publishes to pub.dev inside `flutter-release.yml`. React Native publishes to npm from each caller's own `publish-npm` job, because npm OIDC trusted publishing needs the caller's workflow file. iOS (SPM) and Android (JitPack) publish nothing beyond the GitHub Release, since the tag is the artefact. Apps (`app-release.yml`) publish nothing.
 - **App** CI additionally runs build smoke tests and may run native smoke tests (`build_smoke_*`, `native_smoke_*`). Release uses the no-publish mode (`app-release.yml`): it validates the version, extracts the CHANGELOG and creates a GitHub Release, but never publishes to a registry.
 
 The input names used by the templates are listed in [`engineering/templates/`](../templates/) and documented in [`.github/workflows/README.md`](../../.github/workflows/README.md), which the workflow owners maintain. Do not copy input descriptions from this document; read them from the workflows README.
@@ -103,7 +101,7 @@ The input names used by the templates are listed in [`engineering/templates/`](.
 
 ## Licence
 
-The repository is MIT licensed, with copyright holder Ayush Kumar Sethi and a LICENSE file at the repository root.
+The repository is MIT licensed, with copyright holder [Ayush Kumar Sethi](https://github.com/aks5686) and a LICENSE file at the repository root. The LICENSE line is `Copyright (c) 2026 Ayush Kumar Sethi (https://github.com/aks5686)`. Set the package author field where the format has one (`package.json` author, Maven POM developers).
 
 ---
 
@@ -181,11 +179,11 @@ No prefix needed for feature additions — the commit message describes what was
 
 ## .gitignore
 
-Use the platform-appropriate GitHub .gitignore template:
-- iOS: `Swift.gitignore`
-- Android: `Android.gitignore`
-- RN: `Node.gitignore`
-- Flutter: `Dart.gitignore`
+Start from the Syzygy template for the platform, in [`engineering/templates/`](../templates/):
+- iOS: `gitignore-ios.template`
+- Android: `gitignore-android.template`
+- RN: `gitignore-rn.template`
+- Flutter: `gitignore-flutter.template`
 
 Add repo-specific entries below the template block.
 
@@ -221,7 +219,7 @@ These cover VS Code, JetBrains IDEs, and Vim/Neovim temporary files. Never commi
 
 ### Platform-specific entries
 
-Platform-specific build outputs, dependency caches, and generated files are **not standardised here** — they are handled per-repo via the platform GitHub .gitignore template above.
+Platform-specific build outputs, dependency caches, and generated files are **not standardised here** — they are covered by the platform template above.
 
 Common examples (not exhaustive):
 
@@ -391,10 +389,10 @@ JDK version passed to `actions/setup-java`. Must match the `jvmToolchain()` valu
 flutter_version:
   required: false
   type: string
-  default: 'stable'
+  default: '3.44.8'
 ```
 
-Flutter version or channel passed to `subosito/flutter-action`. Pass a specific version string (e.g. `'3.22.0'`) to pin, or a channel name (`stable`, `beta`).
+Flutter version or channel passed to `subosito/flutter-action`. The default is pinned. Pass another version string, or a channel name (`stable`, `beta`), to override it.
 
 #### RN — `node_version`
 
@@ -477,15 +475,17 @@ name: CI
 on:
   push:
     branches: ['**']
-  pull_request:
-    branches: [main]
+    tags-ignore: ['*']
+
+permissions:
+  contents: read
 
 jobs:
   ci:
     uses: Syzygy-Hub/.github/.github/workflows/rn-ci.yml@main
     with:
       eslint_config: '.eslintrc.ts.json'   # pure TS library
-      node_version: '20'
+      node_version: '22'
       coverage: true
       upload_artifacts: true
 ```

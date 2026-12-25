@@ -5,7 +5,7 @@
 
 # Syzygy Release Standard
 
-All Syzygy repositories follow this release process. Releases are triggered by pushing a version tag to the repo. The caller's `release.yml` runs on the tag push and calls the org release workflow, which validates the version and creates the GitHub Release. Registry publishing is platform-specific. Flutter publishes to pub.dev inside `flutter-release.yml`. React Native publishes to npm from each caller's own `publish-npm` job, because npm OIDC trusted publishing needs the caller's workflow file. iOS (SPM) and Android (JitPack) publish nothing beyond the GitHub Release, since the tag is the artefact. Apps (`app-release.yml`) publish nothing.
+All Syzygy repositories follow this release process. Releases are triggered by pushing a version tag to the repo. The caller's `release.yml` runs on the tag push and calls the org release workflow, which validates the version and creates the GitHub Release. Library releases run the CI gate first and publish the package before the GitHub Release is created. Registry publishing is platform-specific. Flutter publishes to pub.dev inside `flutter-release.yml`. React Native publishes to npm from each caller's own `publish-npm` job, because npm OIDC trusted publishing needs the caller's workflow file. iOS (SPM) and Android (JitPack) publish nothing beyond the GitHub Release, since the tag is the artefact. Apps (`app-release.yml`) publish nothing.
 
 ---
 
@@ -143,12 +143,12 @@ A release tag must point at a commit that has already passed CI. This section st
 ### What is live now
 
 - **Release hardening only.** The org release workflows validate the tag and `version:`, extract the CHANGELOG entry and create the GitHub Release. Those checks are live.
-- **No CI gate for existing callers.** The release workflows contain no CI check and no `ci_gate` or `skip_ci_gate` input. CI is checked for a release only when a caller adopts `ci-gate.yml` (see below).
+- **The CI gate is in the caller.** The release workflows contain no CI check and no `ci_gate` or `skip_ci_gate` input. Every library `release.yml` calls `ci-gate.yml` first (see below). App callers may opt in.
 - Any deliberate bypass of a CI check (for example a caller's `ci_gate: off` on the gate job) must be recorded in the CHANGELOG entry and the GitHub Release notes, with the reason.
 
-### Opt-in: `ci-gate.yml` adoption
+### `ci-gate.yml`
 
-`.github/workflows/ci-gate.yml` in the Hub is a standalone reusable workflow (`workflow_call` only). Each repo adopts it explicitly. Adoption is a choice made per repo and is not automatic. This document does not adopt it for any caller.
+`.github/workflows/ci-gate.yml` in the Hub is a standalone reusable workflow (`workflow_call` only). Library release callers use it; the order is `gate` then `release` (React Native: `gate`, `validate`, `publish-npm`, `release`). Push the commit and wait for CI to pass before pushing the tag.
 
 Inputs:
 
@@ -178,12 +178,10 @@ Categories for a non-success result:
 
 An invalid `ci_gate` value fails with `[invalid-mode]` and exit 1 in every case. Every mode writes a job-summary table.
 
-Adoption pattern. The caller's existing tag trigger, inputs and secrets stay as they are. Only the two jobs below are added or changed:
+Caller pattern (full files: `release-library-*.yml.template`):
 
 ```yaml
-permissions:
-  contents: read
-  actions: read          # required: a called job cannot exceed the caller's top-level grant
+permissions: {}
 
 jobs:
   gate:
@@ -194,24 +192,19 @@ jobs:
     with:
       sha: ${{ github.sha }}
       ci_workflow_name: ci.yml
-      ci_gate: enforce
 
   release:
     needs: gate          # the release never starts unless the gate job passed
     permissions:
-      contents: write    # as the release callee already requires
+      contents: write    # Flutter also needs id-token: write
     uses: Syzygy-Hub/.github/.github/workflows/<platform>-release.yml@main
-    with:
-      ci_gate: off       # the gate job has already checked CI; do not check twice
-      # existing release inputs and secrets, unchanged
 ```
 
-Adoption rules:
+Rules:
 
-- The caller's top-level `permissions` must include `actions: read`. A reusable workflow's job cannot exceed the caller's grant. Without it, `gate` gets HTTP 403, reported as `missing-permission`: `enforce` blocks the release, and `warn` passes with a warning.
+- The `gate` job must grant `actions: read`. Without it the gate gets HTTP 403, reported as `missing-permission`: `enforce` blocks the release, and `warn` passes with a warning.
 - `sha` must be the tag event's `github.sha`. In a reusable workflow, `github.sha` belongs to the caller.
-- `release` must set `ci_gate: off` only where the release callee accepts that input. Otherwise CI is checked twice.
-- Adoption is complete only when the caller's top-level grant and the `gate` job's grant are both in its own workflow file, and `release` lists `needs: gate`.
+- iOS and Android callers grant no `id-token` and pass no secrets. Flutter callers set `pub_auth: oidc` and pass no secrets.
 
 ### Long-term primary gate
 
@@ -232,6 +225,6 @@ Caller templates for apps are `release-app-{ios,android,rn,flutter}.yml.template
 
 React Native packages cannot use the standard reusable release workflow for npm publish due to npm OIDC trusted publishing constraints. npm validates the OIDC token `job_workflow_ref` claim against the trusted publisher configuration. When npm publish runs inside a reusable workflow hosted in `.github`, the claim points to `Syzygy-Hub/.github/.github/workflows/rn-release.yml`. npm's trusted publisher however expects the claim to match the individual repo's workflow file such as `Syzygy-Hub/syzygy-foundation-rn/.github/workflows/release.yml`.
 
-To work around this each React Native repo uses a two-job release.yml: the first job delegates to the org-level `rn-release.yml` for version validation, CHANGELOG extraction and GitHub Release creation; the second job `publish-npm` runs directly in the repo's own `release.yml` and handles npm install and npm publish with provenance. This ensures the OIDC token `job_workflow_ref` matches the trusted publisher configuration on npmjs.com.
+To work around this each React Native repo's `release.yml` runs four jobs in order: `gate` (CI passed on the tagged commit); `validate`, which calls `rn-release.yml` with `validate_only: true` (tag, `syzygy.yml`, `package.json` version and CHANGELOG; creates nothing); `publish-npm`, which runs directly in the repo's own `release.yml` and publishes with provenance; and `release`, which calls `rn-release.yml` to create the GitHub Release. The package is therefore published before the release exists, and the OIDC token `job_workflow_ref` matches the trusted publisher configuration on npmjs.com.
 
 This exception applies to all RN repos: syzygy-foundation-rn, syzygy-ui-rn, syzygy-core-rn, syzygy-services-rn, syzygy-ai-rn.

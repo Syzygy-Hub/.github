@@ -19,17 +19,23 @@ The name comes from the astronomical term for when celestial bodies align — re
 ## Architecture
 
 ```
- syzygy-foundation-*                                 syzygy-ui-*
-      |                                              (no Syzygy dependency)
-      |                                                   |
-      +--> syzygy-core-*      ---+                        |
-      +--> syzygy-services-*  ---+--> syzygy-base-*  <----+
-      |                               (app template)
-      |                                     |
-      |                                     v
-      +--> syzygy-ai-*  ------------> syzygy-example-*
-                                      (all layers)
+                                     syzygy-foundation-*
+                                              |
+      +-------------------+-------------------+-------------------+-------------------+
+      |                   |                                       |                   |
+      v                   v                                       v                   v
+ syzygy-ui-*        syzygy-core-*                         syzygy-services-*      syzygy-ai-*
+      |                   |                                       |                   |
+      +-------------------+-------------------+-------------------+-------------------+
+                                              |
+                                              v
+                              syzygy-base-* (composer/scaffold)
+                                              |
+                                              v
+                                    Syzygy Example App
 ```
+
+UI has no Syzygy dependency since 3.5.0; it sits in this row as a peer layer. Base includes Foundation, Core, Services and UI. The example apps add AI.
 
 ## Layers
 

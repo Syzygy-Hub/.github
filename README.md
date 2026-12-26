@@ -21,19 +21,25 @@ Syzygy is a set of layered libraries, plus the Base app that composes them, shar
 ## Architecture at a glance
 
 ```
- syzygy-foundation-*                                 syzygy-ui-*
-      |                                              (no Syzygy dependency)
-      |                                                   |
-      +--> syzygy-core-*      ---+                        |
-      +--> syzygy-services-*  ---+--> syzygy-base-*  <----+
-      |                               (app template)
-      |                                     |
-      |                                     v
-      +--> syzygy-ai-*  ------------> syzygy-example-*
-                                      (all layers)
+                                     syzygy-foundation-*
+                                              |
+      +-------------------+-------------------+-------------------+-------------------+
+      |                   |                                       |                   |
+      v                   v                                       v                   v
+ syzygy-ui-*        syzygy-core-*                         syzygy-services-*      syzygy-ai-*
+      |                   |                                       |                   |
+      +-------------------+-------------------+-------------------+-------------------+
+                                              |
+                                              v
+                              syzygy-base-* (composer/scaffold)
+                                              |
+                                              v
+                                    Syzygy Example App
 ```
 
-Base composes Foundation, Core, Services and UI. The example apps add AI. The full dependency rules are in [`engineering/architecture/syzygy-ecosystem.md`](engineering/architecture/syzygy-ecosystem.md). The per-platform version matrix is in [`profile/README.md`](profile/README.md#version-matrix) and generated from [`ecosystem/feed.json`](ecosystem/feed.json).
+UI has no Syzygy dependency since 3.5.0; it sits in this row as a peer layer. Base includes Foundation, Core, Services and UI. The example apps add AI.
+
+The full dependency rules are in [`engineering/architecture/syzygy-ecosystem.md`](engineering/architecture/syzygy-ecosystem.md). The per-platform version matrix is in [`profile/README.md`](profile/README.md#version-matrix) and generated from [`ecosystem/feed.json`](ecosystem/feed.json).
 
 ## What's in this repo
 

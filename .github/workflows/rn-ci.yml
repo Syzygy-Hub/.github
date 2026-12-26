@@ -333,6 +333,12 @@ jobs:
           set -euo pipefail
           if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
+      - name: Accept Android SDK licences
+        shell: bash
+        # Gradle downloads the NDK a project asks for only if its licence is accepted.
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+
       - name: Assemble debug APK
         shell: bash
         working-directory: ${{ inputs.working_directory }}/android

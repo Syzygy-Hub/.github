@@ -7,62 +7,58 @@
 
 ## Overview
 
-Syzygy is an AI-enabled cross-platform engineering framework for mobile, web and enterprise. It is organised as a layered ecosystem where every layer above Foundation is independently usable. No peer layer depends on another peer. Composition happens only at the Base layer, through dependency injection.
+Syzygy is an AI-enabled cross-platform engineering framework for mobile, web and enterprise. It is organised as a layered ecosystem where every layer above Foundation is independently usable. No peer layer depends on another peer. Composition happens only in applications (Base and the example apps), through dependency injection.
 
-The ecosystem has 24 platform repositories (6 layers x 4 platforms: iOS, Android, React Native, Flutter), plus the `Syzygy-Hub/.github` Hub repository. All 24 platform repositories are at version **3.0.0**.
+The ecosystem has 24 platform repositories (6 layers x 4 platforms: iOS, Android, React Native, Flutter), plus the `Syzygy-Hub/.github` Hub repository. All 24 platform repositories are at version **3.5.0**.
 
 ## Architecture
 
 ```
-                                     syzygy-foundation-*
-                                              |
-      +-------------------+-------------------+-------------------+-------------------+
-      |                   |                                       |                   |
-      v                   v                                       v                   v
- syzygy-ui-*        syzygy-core-*                         syzygy-services-*      syzygy-ai-*
-      |                   |                                       |                   |
-      +-------------------+-------------------+-------------------+-------------------+
-                                              |
-                                              v
-                              syzygy-base-* (composer/scaffold)
-                                              |
-                                              v
-                                    Syzygy Example App
+ syzygy-foundation-*                                 syzygy-ui-*
+      |                                              (no Syzygy dependency)
+      |                                                   |
+      +--> syzygy-core-*      ---+                        |
+      +--> syzygy-services-*  ---+--> syzygy-base-*  <----+
+      |                               (app template)
+      |                                     |
+      |                                     v
+      +--> syzygy-ai-*  ------------> syzygy-example-*
+                                      (all layers)
 ```
 
 ## Layers
 
 ### syzygy-foundation-*
 
-- **Role**: Root layer. Provides cross-platform contracts and primitives consumed by every peer.
+- **Role**: Shared contracts, primitives and a typed error model for the layers built on it.
 - **Shared contracts (iOS, verified in source)**: `NetworkClientProtocol`, `ConnectivityProvider`, `AuthProvider`, `StorageProvider`, `LoggerProtocol`, `AnalyticsProvider`. Typed error model: `SyzygyFoundationError` (present on Android, verified in source; the other platforms were not re-checked in this pass). Shared primitives include `SyzygyTimestamp` and `SyzygyVersion`.
 - **Platforms**: iOS (SPM), Android (JitPack), React Native (npm), Flutter (pub.dev).
-- **Status**: 3.0.0 shipped.
+- **Status**: 3.5.0 shipped.
 
 ### syzygy-ui-*
 
-- **Role**: Cross-platform design system.
-- **Position**: Peer sibling. Depends only on Foundation.
-- **Provides**: `SyzygyTheme` and runtime theme switching. Theme count and accessibility claims were not verified in this pass.
-- **Status**: 3.0.0 shipped.
+- **Role**: Cross-platform design system with light and dark themes that follow the system.
+- **Position**: Peer sibling. Depends on no Syzygy library since 3.5.0.
+- **Provides**: `SyzygyTheme`, runtime theme switching, custom light and dark themes, and components with the same names on all four platforms. Colours come from one shared token file, `engineering/tooling/tokens/`.
+- **Status**: 3.5.0 shipped.
 
 ### syzygy-core-*
 
-- **Role**: Business logic contracts and state management.
+- **Role**: Dependency injection, navigation, state, events, configuration and logging.
 - **Position**: Peer sibling. Depends only on Foundation.
 - **Provides**: Application-level abstractions, error handling patterns, testable business logic contracts.
-- **Status**: 3.0.0 shipped.
+- **Status**: 3.5.0 shipped.
 
 ### syzygy-services-*
 
-- **Role**: Concrete service implementations.
+- **Role**: Networking, authentication, secure storage, WebSocket, push and biometrics.
 - **Position**: Peer sibling. Depends only on Foundation.
 - **Provides** (iOS, verified in source): `URLSessionNetworkClient` (an implementation of `NetworkClientProtocol`); `JWTAuthProvider` and `SyzygyAuthProvider` (implementations of `AuthProvider`); `KeychainStorageProvider` and `UserDefaultsStorageProvider` (implementations of `StorageProvider`). Other platforms follow the same pattern; they were not re-checked in this pass.
-- **Status**: 3.0.0 shipped.
+- **Status**: 3.5.0 shipped.
 
 ### syzygy-ai-*
 
-- **Role**: AI abstraction layer. Contracts only; no concrete provider ships in these repositories.
+- **Role**: AI contracts, typed streaming, one OpenAI-compatible provider and a bounded agent loop.
 - **Position**: Peer sibling. Depends only on Foundation contracts, **not** on Core or Services.
 - **Provides** (the shipped surface is defined in [`ai-contract-spec.md`](../standards/ai-contract-spec.md)):
   - `LLMProvider`: `complete` and `stream` (typed events)
@@ -72,28 +68,28 @@ The ecosystem has 24 platform repositories (6 layers x 4 platforms: iOS, Android
   - Also: `ContentPart`, `ToolDefinition`, `ToolCall`, `AIError` and `JSONValue` (`JsonValue` in Dart)
 - **Tool and provider integration**: requests carry `ToolDefinition`s; `Agent` runs `AgentTool`s. One OpenAI-compatible provider ships in the AI layer; other adapters are supplied by the application.
 - **MCP**: MCP is a design goal. No MCP integration is present in the shipped AI code.
-- **Status**: 3.0.0 shipped.
+- **Status**: 3.5.0 shipped.
 
 #### AI version history
 
-The AI layer was released as `1.0.0` and `1.1.0`, then `3.0.0`. The 2.x line was skipped so that the AI layer matches the 3.0.0 ecosystem release. The sequence is confirmed by the git tags in `syzygy-ai-rn` and `syzygy-ai-ios`.
+The AI layer was released as `1.0.0` and `1.1.0`, then `3.0.0` and `3.5.0`. The 2.x line was skipped so that the AI layer matches the 3.0.0 ecosystem release. The sequence is confirmed by the git tags in `syzygy-ai-rn` and `syzygy-ai-ios`.
 
 ### syzygy-base-*
 
-- **Role**: Opinionated scaffold and template. The only layer that composes peers.
-- **Provides**: Ready-to-start application templates that wire Foundation, UI, Core, Services and AI through dependency injection.
-- **Important distinction**: Base is not a library in the same sense as the peer layers. It is a template or scaffold that generates applications with the full Syzygy stack pre-configured.
-- **Status**: 3.0.0 shipped.
+- **Role**: App template with real login, wired from Foundation, Core, Services and UI.
+- **Provides**: Ready-to-start application templates. AI is not included; the example apps show how to add it.
+- **Important distinction**: Base is not a library in the same sense as the peer layers. It is a template or scaffold that you copy and rename with `setup.sh`.
+- **Status**: 3.5.0 shipped.
 
 ### Syzygy Example App
 
 - **Role**: Reference implementation of the complete Syzygy stack.
-- **Demonstrates**: Networking, concurrency, security, testing and agentic AI patterns.
-- **Status**: 3.0.0 shipped.
+- **Demonstrates**: Networking, token refresh, events, state, AI streaming and theme switching.
+- **Status**: 3.5.0 shipped.
 
 ## The Independence Principle
 
-UI, Core, Services and AI may each depend on Foundation abstractions **only**. None of the peer layers depends on any other peer layer. Base is the only place where peer layers are composed, through dependency injection.
+Core, Services and AI depend on Foundation abstractions **only**, and UI depends on no Syzygy library. None of the peer layers depends on any other peer layer. They are composed only in applications: Base and the example apps, through dependency injection.
 
 - **Consequence 1**: remove AI completely and the rest of Syzygy still compiles and runs.
 - **Consequence 2**: take Foundation plus AI alone and build an AI application without adopting UI, Core or Services.
@@ -102,7 +98,7 @@ UI, Core, Services and AI may each depend on Foundation abstractions **only**. N
 
 The dependency injection pattern used at the Base layer:
 
-- **Base App** receives all layers.
+- **Base App** receives Foundation, Core, Services and UI. The example apps also receive AI.
 - Foundation defines the contracts, for example `NetworkClientProtocol`.
 - Services provides the concrete implementations, for example `URLSessionNetworkClient`, which satisfy the Foundation contracts.
 - AI never imports Services directly.
@@ -126,13 +122,13 @@ Registry publishing is platform-specific. Flutter publishes to pub.dev inside `f
 
 | Layer | Version | Status |
 |---|---|---|
-| Foundation | 3.0.0 | Shipped |
-| UI | 3.0.0 | Shipped |
-| Core | 3.0.0 | Shipped |
-| Services | 3.0.0 | Shipped |
-| AI | 3.0.0 | Shipped (1.0.0 and 1.1.0 earlier; 2.x skipped) |
-| Base | 3.0.0 | Shipped |
-| Example App | 3.0.0 | Shipped |
+| Foundation | 3.5.0 | Shipped |
+| UI | 3.5.0 | Shipped |
+| Core | 3.5.0 | Shipped |
+| Services | 3.5.0 | Shipped |
+| AI | 3.5.0 | Shipped (1.0.0, 1.1.0 and 3.0.0 earlier; 2.x skipped) |
+| Base | 3.5.0 | Shipped |
+| Example App | 3.5.0 | Shipped |
 
 ## Version matrix (generated)
 
@@ -140,12 +136,12 @@ Registry publishing is platform-specific. Flutter publishes to pub.dev inside `f
 <!-- Generated from ecosystem/feed.json by engineering/tooling/ecosystem-feed/check_drift.py. Do not edit by hand. -->
 | Layer | iOS | Android | React Native | Flutter |
 |---|---|---|---|---|
-| Foundation | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 |
-| UI | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 |
-| Core | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 |
-| Services | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 |
-| AI | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 |
-| Base | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 |
+| Foundation | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 |
+| UI | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 |
+| Core | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 |
+| Services | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 |
+| AI | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 |
+| Base | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 |
 <!-- ECOSYSTEM:END -->
 
 ## Ecosystem feed and drift rule
@@ -154,5 +150,4 @@ The machine-readable feed is `ecosystem/feed.json`, generated from the `syzygy.y
 
 ## Roadmap
 
-- **Flagship Example App**: reference implementation of the full stack (Foundation, UI, Core, Services and AI, composed via Base). 3.0.0 shipped.
 - **Future AI items** (not in 3.5.0): embedding batching, RAG ingestion and MCP. See [`ai-contract-spec.md`](../standards/ai-contract-spec.md).

@@ -12,40 +12,36 @@
 
 # Engineering Ecosystem for Intelligent Applications
 
-Syzygy is an AI-enabled cross-platform engineering framework for mobile, web and enterprise — a layered ecosystem spanning iOS, Android, React Native and Flutter, with a first-class AI abstraction layer alongside UI, Core and Services. Every layer above Foundation is **independently usable**: adopt only what you need, in any combination, on any platform. Only the Base template composes the full stack.
+Syzygy is an AI-enabled cross-platform engineering framework for mobile, web and enterprise — a layered ecosystem spanning iOS, Android, React Native and Flutter, with a first-class AI abstraction layer alongside UI, Core and Services. Every layer above Foundation is **independently usable**: adopt only what you need, in any combination, on any platform. The Base template composes the app stack, and the example apps show every layer working together.
 
 The name comes from the astronomical term for when celestial bodies align — representing multiple platforms and disciplines coming together into one cohesive, aligned framework.
 
 ## Architecture
 
 ```
-                                     syzygy-foundation-*
-                                              |
-      +-------------------+-------------------+-------------------+-------------------+
-      |                   |                                       |                   |
-      v                   v                                       v                   v
- syzygy-ui-*        syzygy-core-*                         syzygy-services-*      syzygy-ai-*
-      |                   |                                       |                   |
-      +-------------------+-------------------+-------------------+-------------------+
-                                              |
-                                              v
-                              syzygy-base-* (composer/scaffold)
-                                              |
-                                              v
-                                    Syzygy Example App
+ syzygy-foundation-*                                 syzygy-ui-*
+      |                                              (no Syzygy dependency)
+      |                                                   |
+      +--> syzygy-core-*      ---+                        |
+      +--> syzygy-services-*  ---+--> syzygy-base-*  <----+
+      |                               (app template)
+      |                                     |
+      |                                     v
+      +--> syzygy-ai-*  ------------> syzygy-example-*
+                                      (all layers)
 ```
 
 ## Layers
 
 | Layer | Platforms | Status | Description |
 |---|---|---|---|
-| **Foundation** | iOS · Android · RN · Flutter | v3.0.0 ✅ | Cross-platform contracts, shared primitives and typed error model |
-| **UI** | iOS · Android · RN · Flutter | v3.0.0 ✅ | Cross-platform design system, `SyzygyTheme`, runtime theme switching |
-| **Core** | iOS · Android · RN · Flutter | v3.0.0 ✅ | Business logic contracts, state management |
-| **Services** | iOS · Android · RN · Flutter | v3.0.0 ✅ | Networking, auth, storage implementations |
-| **AI** | iOS · Android · RN · Flutter | v3.0.0 ✅ | LLMProvider, AgentProtocol, RAGProvider, EmbeddingProvider, MemoryManager — contracts only |
-| **Base** | iOS · Android · RN · Flutter | v3.0.0 ✅ | Opinionated starter that composes all layers |
-| **Examples** | iOS · Android · RN · Flutter | v3.0.0 ✅ | Reference implementation of the full stack |
+| **Foundation** | iOS · Android · RN · Flutter | v3.5.0 ✅ | Cross-platform contracts, shared primitives and typed error model |
+| **UI** | iOS · Android · RN · Flutter | v3.5.0 ✅ | Cross-platform design system with light and dark themes that follow the system |
+| **Core** | iOS · Android · RN · Flutter | v3.5.0 ✅ | Dependency injection, navigation, state, events, configuration and logging |
+| **Services** | iOS · Android · RN · Flutter | v3.5.0 ✅ | Networking, token refresh, secure storage, WebSocket, push and biometrics |
+| **AI** | iOS · Android · RN · Flutter | v3.5.0 ✅ | LLM contracts with typed streaming, one OpenAI-compatible provider and a bounded agent loop |
+| **Base** | iOS · Android · RN · Flutter | v3.5.0 ✅ | App template with real login, built on Foundation, Core, Services and UI |
+| **Examples** | iOS · Android · RN · Flutter | v3.5.0 ✅ | Reference apps that demonstrate every layer, including AI streaming |
 
 ### Version matrix
 
@@ -53,12 +49,12 @@ The name comes from the astronomical term for when celestial bodies align — re
 <!-- Generated from ecosystem/feed.json by engineering/tooling/ecosystem-feed/check_drift.py. Do not edit by hand. -->
 | Layer | iOS | Android | React Native | Flutter |
 |---|---|---|---|---|
-| Foundation | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 |
-| UI | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 |
-| Core | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 |
-| Services | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 |
-| AI | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 |
-| Base | 3.0.0 | 3.0.0 | 3.0.0 | 3.0.0 |
+| Foundation | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 |
+| UI | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 |
+| Core | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 |
+| Services | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 |
+| AI | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 |
+| Base | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 |
 <!-- ECOSYSTEM:END -->
 
 ## Platform targets
@@ -73,50 +69,59 @@ Registry publishing is platform-specific. Flutter publishes to pub.dev inside `f
 ## Design principles
 
 - **Every layer above Foundation is independently usable** — adopt only what you need
-- **No peer layer depends on another peer** — UI, Core, Services and AI each depend only on Foundation
-- **Base is the only composer** — dependency injection happens at the application layer, not the library layer
+- **No peer layer depends on another peer** — Core, Services and AI depend only on Foundation, and UI depends on no Syzygy library
+- **Apps compose, libraries don't** — dependency injection happens in Base and the example apps, not in the library layers
 
-## Roadmap
+## Start here
 
-- **Flagship Example App** — reference implementation of the full stack (Foundation + UI + Core + Services + AI, composed via Base)
+- **Website:** [syzygy-hub.github.io](https://syzygy-hub.github.io)
+- **Start an app:** clone the Base template for your platform and run `./setup.sh --name "My App" --id com.example.myapp`
+- **See it working:** run one of the [example apps](#example-apps)
+- **Upgrading from 3.0.0:** 3.5.0 has breaking changes. Each repository's `CHANGELOG.md` lists them with the migration
 
 ## Repositories
 
 ### Foundation
-- [syzygy-foundation-ios](https://github.com/Syzygy-Hub/syzygy-foundation-ios) — Base protocols and shared contracts · v3.0.0
-- [syzygy-foundation-android](https://github.com/Syzygy-Hub/syzygy-foundation-android) — Base protocols and shared contracts · v3.0.0
-- [syzygy-foundation-rn](https://github.com/Syzygy-Hub/syzygy-foundation-rn) — Base protocols and shared contracts · v3.0.0
-- [syzygy-foundation-flutter](https://github.com/Syzygy-Hub/syzygy-foundation-flutter) — Base protocols and shared contracts · v3.0.0
+- [syzygy-foundation-ios](https://github.com/Syzygy-Hub/syzygy-foundation-ios) — Base protocols and shared contracts · v3.5.0
+- [syzygy-foundation-android](https://github.com/Syzygy-Hub/syzygy-foundation-android) — Base protocols and shared contracts · v3.5.0
+- [syzygy-foundation-rn](https://github.com/Syzygy-Hub/syzygy-foundation-rn) — Base protocols and shared contracts · v3.5.0
+- [syzygy-foundation-flutter](https://github.com/Syzygy-Hub/syzygy-foundation-flutter) — Base protocols and shared contracts · v3.5.0
 
 ### UI
-- [syzygy-ui-ios](https://github.com/Syzygy-Hub/syzygy-ui-ios) — Swift 6 · SwiftUI · v3.0.0
-- [syzygy-ui-android](https://github.com/Syzygy-Hub/syzygy-ui-android) — Kotlin · Jetpack Compose · v3.0.0
-- [syzygy-ui-rn](https://github.com/Syzygy-Hub/syzygy-ui-rn) — React Native · TypeScript · v3.0.0
-- [syzygy-ui-flutter](https://github.com/Syzygy-Hub/syzygy-ui-flutter) — Flutter · Dart · v3.0.0
+- [syzygy-ui-ios](https://github.com/Syzygy-Hub/syzygy-ui-ios) — Swift 6 · SwiftUI · v3.5.0
+- [syzygy-ui-android](https://github.com/Syzygy-Hub/syzygy-ui-android) — Kotlin · Jetpack Compose · v3.5.0
+- [syzygy-ui-rn](https://github.com/Syzygy-Hub/syzygy-ui-rn) — React Native · TypeScript · v3.5.0
+- [syzygy-ui-flutter](https://github.com/Syzygy-Hub/syzygy-ui-flutter) — Flutter · Dart · v3.5.0
 
 ### Core
-- [syzygy-core-ios](https://github.com/Syzygy-Hub/syzygy-core-ios) — Business logic contracts · v3.0.0
-- [syzygy-core-android](https://github.com/Syzygy-Hub/syzygy-core-android) — Business logic contracts · v3.0.0
-- [syzygy-core-rn](https://github.com/Syzygy-Hub/syzygy-core-rn) — Business logic contracts · v3.0.0
-- [syzygy-core-flutter](https://github.com/Syzygy-Hub/syzygy-core-flutter) — Business logic contracts · v3.0.0
+- [syzygy-core-ios](https://github.com/Syzygy-Hub/syzygy-core-ios) — Dependency injection, navigation, state and events · v3.5.0
+- [syzygy-core-android](https://github.com/Syzygy-Hub/syzygy-core-android) — Dependency injection, navigation, state and events · v3.5.0
+- [syzygy-core-rn](https://github.com/Syzygy-Hub/syzygy-core-rn) — Dependency injection, navigation, state and events · v3.5.0
+- [syzygy-core-flutter](https://github.com/Syzygy-Hub/syzygy-core-flutter) — Dependency injection, navigation, state and events · v3.5.0
 
 ### Services
-- [syzygy-services-ios](https://github.com/Syzygy-Hub/syzygy-services-ios) — Networking, auth and storage implementations · v3.0.0
-- [syzygy-services-android](https://github.com/Syzygy-Hub/syzygy-services-android) — Networking, auth and storage implementations · v3.0.0
-- [syzygy-services-rn](https://github.com/Syzygy-Hub/syzygy-services-rn) — Networking, auth and storage implementations · v3.0.0
-- [syzygy-services-flutter](https://github.com/Syzygy-Hub/syzygy-services-flutter) — Networking, auth and storage implementations · v3.0.0
+- [syzygy-services-ios](https://github.com/Syzygy-Hub/syzygy-services-ios) — Networking, auth, storage, push and biometrics · v3.5.0
+- [syzygy-services-android](https://github.com/Syzygy-Hub/syzygy-services-android) — Networking, auth, storage, push and biometrics · v3.5.0
+- [syzygy-services-rn](https://github.com/Syzygy-Hub/syzygy-services-rn) — Networking, auth, storage, push and biometrics · v3.5.0
+- [syzygy-services-flutter](https://github.com/Syzygy-Hub/syzygy-services-flutter) — Networking, auth, storage, push and biometrics · v3.5.0
 
 ### AI
-- [syzygy-ai-ios](https://github.com/Syzygy-Hub/syzygy-ai-ios) — AI contracts for iOS — LLMProvider, AgentProtocol, RAGProvider, EmbeddingProvider, MemoryManager · v3.0.0
-- [syzygy-ai-android](https://github.com/Syzygy-Hub/syzygy-ai-android) — AI contracts for Android — LLMProvider, AgentProtocol, RAGProvider, EmbeddingProvider, MemoryManager · v3.0.0
-- [syzygy-ai-rn](https://github.com/Syzygy-Hub/syzygy-ai-rn) — AI contracts for React Native — LLMProvider, AgentProtocol, RAGProvider, EmbeddingProvider, MemoryManager · v3.0.0
-- [syzygy-ai-flutter](https://github.com/Syzygy-Hub/syzygy-ai-flutter) — AI contracts for Flutter — LLMProvider, AgentProtocol, RAGProvider, EmbeddingProvider, MemoryManager · v3.0.0
+- [syzygy-ai-ios](https://github.com/Syzygy-Hub/syzygy-ai-ios) — AI contracts, streaming provider and agent loop for iOS · v3.5.0
+- [syzygy-ai-android](https://github.com/Syzygy-Hub/syzygy-ai-android) — AI contracts, streaming provider and agent loop for Android · v3.5.0
+- [syzygy-ai-rn](https://github.com/Syzygy-Hub/syzygy-ai-rn) — AI contracts, streaming provider and agent loop for React Native · v3.5.0
+- [syzygy-ai-flutter](https://github.com/Syzygy-Hub/syzygy-ai-flutter) — AI contracts, streaming provider and agent loop for Flutter · v3.5.0
 
 ### Base
-- [syzygy-base-ios](https://github.com/Syzygy-Hub/syzygy-base-ios) — Opinionated starter that composes all layers · v3.0.0
-- [syzygy-base-android](https://github.com/Syzygy-Hub/syzygy-base-android) — Opinionated starter that composes all layers · v3.0.0
-- [syzygy-base-rn](https://github.com/Syzygy-Hub/syzygy-base-rn) — Opinionated starter that composes all layers · v3.0.0
-- [syzygy-base-flutter](https://github.com/Syzygy-Hub/syzygy-base-flutter) — Opinionated starter that composes all layers · v3.0.0
+- [syzygy-base-ios](https://github.com/Syzygy-Hub/syzygy-base-ios) — App template: Foundation, Core, Services and UI · v3.5.0
+- [syzygy-base-android](https://github.com/Syzygy-Hub/syzygy-base-android) — App template: Foundation, Core, Services and UI · v3.5.0
+- [syzygy-base-rn](https://github.com/Syzygy-Hub/syzygy-base-rn) — App template: Foundation, Core, Services and UI · v3.5.0
+- [syzygy-base-flutter](https://github.com/Syzygy-Hub/syzygy-base-flutter) — App template: Foundation, Core, Services and UI · v3.5.0
+
+### Example apps
+- [syzygy-example-ios](https://github.com/Syzygy-Hub/syzygy-example-ios) — Every layer in one iOS app · v3.5.0
+- [syzygy-example-android](https://github.com/Syzygy-Hub/syzygy-example-android) — Every layer in one Android app · v3.5.0
+- [syzygy-example-rn](https://github.com/Syzygy-Hub/syzygy-example-rn) — Every layer in one React Native app · v3.5.0
+- [syzygy-example-flutter](https://github.com/Syzygy-Hub/syzygy-example-flutter) — Every layer in one Flutter app · v3.5.0
 
 Full architecture details: [syzygy-ecosystem.md](https://github.com/Syzygy-Hub/.github/blob/main/engineering/architecture/syzygy-ecosystem.md)
 

@@ -16,28 +16,24 @@ Shared infrastructure for the Syzygy ecosystem: reusable CI and release workflow
 
 ## What is Syzygy
 
-Syzygy is a set of layered libraries, plus the Base app that composes them, shared across four platforms: iOS (Swift), Android (Kotlin), React Native (TypeScript) and Flutter (Dart). Foundation is the shared base of every layer. UI, Core, Services and AI each depend only on Foundation, never on each other. The organisation has 30 repositories: 24 platform repositories, this Hub, 4 example repositories, and the website repository.
+Syzygy is a set of layered libraries, plus the Base app that composes them, shared across four platforms: iOS (Swift), Android (Kotlin), React Native (TypeScript) and Flutter (Dart). Foundation holds the shared contracts. Core, Services and AI each depend only on Foundation, UI depends on no Syzygy library, and none of them depends on another. The organisation has 30 repositories: 24 platform repositories, this Hub, 4 example repositories, and the website repository.
 
 ## Architecture at a glance
 
 ```
-                                     syzygy-foundation-*
-                                              |
-      +-------------------+-------------------+-------------------+-------------------+
-      |                   |                                       |                   |
-      v                   v                                       v                   v
- syzygy-ui-*        syzygy-core-*                         syzygy-services-*      syzygy-ai-*
-      |                   |                                       |                   |
-      +-------------------+-------------------+-------------------+-------------------+
-                                              |
-                                              v
-                              syzygy-base-* (composer/scaffold)
-                                              |
-                                              v
-                                    Syzygy Example App
+ syzygy-foundation-*                                 syzygy-ui-*
+      |                                              (no Syzygy dependency)
+      |                                                   |
+      +--> syzygy-core-*      ---+                        |
+      +--> syzygy-services-*  ---+--> syzygy-base-*  <----+
+      |                               (app template)
+      |                                     |
+      |                                     v
+      +--> syzygy-ai-*  ------------> syzygy-example-*
+                                      (all layers)
 ```
 
-Base is the only composer of the full stack. The full dependency rules are in [`engineering/architecture/syzygy-ecosystem.md`](engineering/architecture/syzygy-ecosystem.md). The per-platform version matrix is in [`profile/README.md`](profile/README.md#version-matrix) and generated from [`ecosystem/feed.json`](ecosystem/feed.json).
+Base composes Foundation, Core, Services and UI. The example apps add AI. The full dependency rules are in [`engineering/architecture/syzygy-ecosystem.md`](engineering/architecture/syzygy-ecosystem.md). The per-platform version matrix is in [`profile/README.md`](profile/README.md#version-matrix) and generated from [`ecosystem/feed.json`](ecosystem/feed.json).
 
 ## What's in this repo
 

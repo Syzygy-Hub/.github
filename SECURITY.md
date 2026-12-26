@@ -11,7 +11,7 @@ Security fixes are applied to the latest release of each Syzygy repository, on e
 
 | Layer | Supported |
 |---|---|
-| Foundation, UI, Core, Services, AI, Base | Latest release (3.0.0 line) |
+| Foundation, UI, Core, Services, AI, Base | Latest release (3.5.0 line) |
 
 ## Reporting a vulnerability
 
@@ -24,7 +24,7 @@ Report it privately by one of these routes:
 
 Include:
 
-- the repository and version (the tag, for example `3.0.0`) and the platform,
+- the repository and version (the tag, for example `3.5.0`) and the platform,
 - the steps to reproduce, or a minimal sample,
 - the impact as you understand it,
 - whether you have shared the details anywhere else.

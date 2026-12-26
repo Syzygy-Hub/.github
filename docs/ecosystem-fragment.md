@@ -7,30 +7,26 @@
 
 **Engineering Ecosystem for Intelligent Applications**
 
-Syzygy is an AI-enabled cross-platform engineering framework. Every layer above Foundation is independently usable. No peer layer depends on another peer. Base is the only composer.
+Syzygy is an AI-enabled cross-platform engineering framework. Every layer above Foundation is independently usable. No peer layer depends on another peer. Composition happens in applications: Base and the example apps.
 
 ## Architecture
 
 ```
-                                     syzygy-foundation-*
-                                              |
-      +-------------------+-------------------+-------------------+-------------------+
-      |                   |                                       |                   |
-      v                   v                                       v                   v
- syzygy-ui-*        syzygy-core-*                         syzygy-services-*      syzygy-ai-*
-      |                   |                                       |                   |
-      +-------------------+-------------------+-------------------+-------------------+
-                                              |
-                                              v
-                              syzygy-base-* (composer/scaffold)
-                                              |
-                                              v
-                                    Syzygy Example App
+ syzygy-foundation-*                                 syzygy-ui-*
+      |                                              (no Syzygy dependency)
+      |                                                   |
+      +--> syzygy-core-*      ---+                        |
+      +--> syzygy-services-*  ---+--> syzygy-base-*  <----+
+      |                               (app template)
+      |                                     |
+      |                                     v
+      +--> syzygy-ai-*  ------------> syzygy-example-*
+                                      (all layers)
 ```
 
 ## Design principle
 
-Every layer above Foundation is independently usable. No peer layer depends on another peer. Base is the only composer.
+Every layer above Foundation is independently usable. No peer layer depends on another peer. Composition happens in applications: Base and the example apps.
 
 ## Full architecture
 

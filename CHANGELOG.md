@@ -22,6 +22,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+---
+
+## [3.5.0] - 2026-12-27
+
 ### Added
 
 - Added the `build_ios_simulator` input (default `true`) to `ios-ci.yml`: SwiftPM packages that declare iOS are also built for the iOS Simulator.
@@ -31,27 +35,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Added the `validate_only` input to `rn-release.yml` and the `flutter_version` input to `flutter-release.yml`.
   - Callers affected: none. React Native library callers move to the gate, validate, publish, release order.
 - Added `engineering/conformance/` (shared behaviour case format) and per-platform `gitignore-*.template` files.
-
-### Changed
-
-- Changed the default `flutter_version` in `flutter-ci.yml` and `flutter-release.yml` to `3.44.8`.
-  - Callers affected: none need edits. Pass `stable` to keep the previous behaviour.
-- Changed the coverage step in `android-ci.yml` so a repo without a `jacocoTestReport` task no longer fails, and the instrumented test upload path to cover submodules.
+- Added `engineering/tooling/tokens/`, one source and a generator for the UI colours on all four platforms.
+- Added shared behaviour cases for Foundation, Core, Services, UI and AI to `engineering/conformance/`.
+- Added an Android SDK licence step to the native smoke build in `rn-ci.yml`.
   - Callers affected: none.
-- Changed the release and CI caller templates to use the CI gate, explicit permissions and no inherited secrets.
-- Changed the licence line and licence mentions to link the holder.
-
-### Fixed
-
-- Fixed pub.dev OIDC in `flutter-release.yml`: the token is now requested with `dart-lang/setup-dart`.
-  - Callers affected: none.
-
----
-
-## [3.5.0] - 2026-10-23
-
-### Added
-
 - Added `engineering/tooling/banner-guard/check_banner.py`, a read-only check of the canonical banner. README-type files (root `README.md`, `profile/README.md`, `engineering/templates/README-*.md`) must have badge lines, then the banner, then the H1. Other required docs must open with the banner. It runs as an extra step in `ecosystem-drift.yml`; the workflow's triggers and permissions are unchanged.
 - Added `.github/workflows/lint-workflows.yml`, which runs actionlint (pinned 1.7.7, checksum-verified) on Hub workflows. It does not affect callers.
 - Added `app-release.yml`, the release workflow for apps and templates. It validates the tag and `syzygy.yml`, extracts the CHANGELOG section and creates a GitHub Release. It never publishes to a registry.
@@ -81,6 +68,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Changed the default `flutter_version` in `flutter-ci.yml` and `flutter-release.yml` to `3.44.8`.
+  - Callers affected: none need edits. Pass `stable` to keep the previous behaviour.
+- Changed the coverage step in `android-ci.yml` so a repo without a `jacocoTestReport` task no longer fails, and the instrumented test upload path to cover submodules.
+  - Callers affected: none.
+- Changed the release and CI caller templates to use the CI gate, explicit permissions and no inherited secrets.
+- Changed the licence line and licence mentions to link the holder.
+- Changed `syzygy.schema.json` so UI libraries no longer need a Foundation constraint.
+- Changed `ai-contract-spec.md` to describe the 3.5.0 AI contracts.
+- Changed the ecosystem feed, version tables, architecture doc, profile and security policy to 3.5.0, and corrected which layers depend on Foundation and what Base includes.
 - Changed the Markdown docs to use the same canonical `<picture>` banner (width 600). README-type files open with their badge row, then the banner, matching the readme standard's section order. Other docs open with the banner. Exempt: issue and pull request templates, YAML, CODEOWNERS and dependabot templates.
 - Changed the root `README.md` architecture section to the ASCII diagram used in `profile/README.md`. Removed the AI-layer legend line and the `✦` markers that only supported it.
 - Changed the root `README.md` to a shorter, repo-focused structure. Its release description now matches the workflows: release workflows create GitHub Releases and do not publish; callers publish.
@@ -119,6 +115,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Fixed pub.dev OIDC in `flutter-release.yml`: the token is now requested with `dart-lang/setup-dart`.
+  - Callers affected: none.
 - rn-ci: test failures were not failing the job; the test step now fails on any non-zero npm test exit.
   - Callers affected: RN callers' test steps now fail the job on a non-zero npm test exit. Check that failing tests are expected.
 
@@ -129,4 +127,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ---
 
 [Unreleased]: https://github.com/Syzygy-Hub/.github/commits/main
-[3.5.0]: https://github.com/Syzygy-Hub/.github/blob/main/CHANGELOG.md#350---2026-10-23
+[3.5.0]: https://github.com/Syzygy-Hub/.github/blob/main/CHANGELOG.md#350---2026-12-27

@@ -149,4 +149,4 @@ Brand assets — logo, icon, banners, and color palette — are hosted in this r
 
 ## About
 
-Built and maintained by [Ayush Kumar Sethi](https://github.com/aks5686) — Mobile Technical Architect with 15+ years across iOS, Android, React Native & Flutter.
+Built and maintained by [Ayush Kumar Sethi](https://github.com/aks5686) — Mobile Technical Architect with 16+ years across iOS, Android, React Native & Flutter.

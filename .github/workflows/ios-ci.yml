@@ -156,8 +156,8 @@ on:
       xcode_version:
         required: false
         type: string
-        default: '26.6'
-        description: "Xcode major.minor to select, e.g. '16.2'. Empty keeps the runner default. Must be installed at /Applications/Xcode_<version>.app."
+        default: ''
+        description: "Xcode major.minor to select, e.g. '16.2'. Empty means 26.6 on macos-26, else the runner default. Must be installed at /Applications/Xcode_<version>.app."
       ios_simulator_device:
         required: false
         type: string
@@ -204,7 +204,7 @@ jobs:
       XC_PROJECT: ${{ inputs.xcode_project }}
       XC_WORKSPACE: ${{ inputs.xcode_workspace }}
       XC_SCHEME: ${{ inputs.scheme }}
-      XCODE_VERSION: ${{ inputs.xcode_version }}
+      XCODE_VERSION: ${{ inputs.xcode_version || (inputs.runner == 'macos-26' && '26.6') || '' }}
       SIM_DEVICE: ${{ inputs.ios_simulator_device }}
       SIM_OS: ${{ inputs.ios_simulator_os }}
       XC_EXTRA_ARGS: ${{ inputs.xcodebuild_extra_args }}
@@ -683,7 +683,7 @@ jobs:
       - name: Select Xcode
         shell: bash
         env:
-          XCODE_VERSION: ${{ inputs.xcode_version }}
+          XCODE_VERSION: ${{ inputs.xcode_version || (inputs.runner == 'macos-26' && '26.6') || '' }}
         run: |
           set -euo pipefail
           if [ -n "$XCODE_VERSION" ]; then sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer"; fi

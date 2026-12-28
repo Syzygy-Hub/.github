@@ -234,7 +234,7 @@ jobs:
           distribution: 'temurin'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: ${{ inputs.gradle_cache_read_only }}
 
@@ -369,7 +369,7 @@ jobs:
           distribution: 'temurin'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: ${{ inputs.gradle_cache_read_only }}
 
@@ -410,7 +410,7 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ inputs.java_version }}
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@v6
       - name: Fetch the break check
         shell: bash
         env:

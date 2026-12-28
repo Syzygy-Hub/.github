@@ -3,6 +3,16 @@ name: Flutter CI
 on:
   workflow_call:
     inputs:
+      breaking_check:
+        required: false
+        type: boolean
+        default: false
+        description: 'Fail if the public API no longer covers breaking_baseline (engineering/tooling/breakcheck).'
+      breaking_baseline:
+        required: false
+        type: string
+        default: '3.5.0'
+        description: 'Release tag the public API is compared with.'
       coverage:
         required: false
         type: boolean
@@ -16,7 +26,7 @@ on:
       dart_sdk_version:
         required: false
         type: string
-        default: ''
+        default: '3.12.2'
         description: 'Dart SDK version for pure-Dart repos (e.g. 3.9.0). Empty means the latest stable Dart SDK. Ignored for Flutter repos.'
       upload_artifacts:
         required: false
@@ -36,7 +46,7 @@ on:
       runner:
         required: false
         type: string
-        default: 'ubuntu-latest'
+        default: 'ubuntu-26.04'
         description: 'Runner label for the analysis/test job and the Android build smoke job.'
       use_local_analysis_options:
         required: false
@@ -70,7 +80,7 @@ jobs:
     outputs:
       type: ${{ steps.detect.outputs.type }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Detect repo type (Flutter vs pure-Dart)
         id: detect
@@ -98,7 +108,7 @@ jobs:
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Validate syzygy.yml
         shell: bash
@@ -153,7 +163,7 @@ jobs:
           sdk: ${{ inputs.dart_sdk_version }}
 
       - name: Cache pub packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.pub-cache
           # Apps commit pubspec.lock; libraries do not, so fall back to pubspec.yaml.
@@ -287,7 +297,7 @@ jobs:
 
       - name: Upload coverage
         if: always() && inputs.coverage && inputs.upload_artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage
           path: ${{ inputs.working_directory }}/coverage/
@@ -314,10 +324,10 @@ jobs:
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up JDK
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -353,10 +363,12 @@ jobs:
     name: build-smoke-ios
     needs: detect
     if: ${{ inputs.build_smoke_ios && needs.detect.outputs.type == 'flutter' }}
-    runs-on: macos-latest
+    runs-on: macos-26
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Flutter (channel)
         if: ${{ inputs.flutter_version == 'stable' || inputs.flutter_version == 'beta' || inputs.flutter_version == 'master' }}
@@ -384,3 +396,40 @@ jobs:
         shell: bash
         working-directory: ${{ inputs.working_directory }}
         run: flutter build ios --debug --no-codesign
+
+  breaking-check:
+    if: ${{ inputs.breaking_check }}
+    runs-on: ${{ inputs.runner }}
+    needs: detect
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Set up Flutter
+        if: ${{ needs.detect.outputs.type == 'flutter' }}
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ inputs.flutter_version }}
+          cache: true
+      - name: Set up Dart
+        if: ${{ needs.detect.outputs.type == 'dart' }}
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: ${{ inputs.dart_sdk_version }}
+      - name: Fetch the break check
+        shell: bash
+        env:
+          ORG_SHA: ${{ inputs.org_config_sha }}
+        run: |
+          set -euo pipefail
+          DIR="$RUNNER_TEMP/breakcheck"; mkdir -p "$DIR"
+          for f in flutter.sh; do
+            curl -fsSL "https://raw.githubusercontent.com/Syzygy-Hub/.github/${ORG_SHA}/engineering/tooling/breakcheck/$f" -o "$DIR/$f"
+          done
+      - name: Compare the public API with the baseline
+        shell: bash
+        env:
+          BASELINE: ${{ inputs.breaking_baseline }}
+          WORKDIR: ${{ inputs.working_directory }}
+        run: bash "$RUNNER_TEMP/breakcheck/flutter.sh" "$GITHUB_WORKSPACE/$WORKDIR" "$BASELINE"

@@ -3,6 +3,16 @@ name: React Native CI
 on:
   workflow_call:
     inputs:
+      breaking_check:
+        required: false
+        type: boolean
+        default: false
+        description: 'Fail if the public API no longer covers breaking_baseline (engineering/tooling/breakcheck).'
+      breaking_baseline:
+        required: false
+        type: string
+        default: '3.5.0'
+        description: 'Release tag the public API is compared with.'
       coverage:
         required: false
         type: boolean
@@ -44,7 +54,7 @@ on:
       runner:
         required: false
         type: string
-        default: 'ubuntu-latest'
+        default: 'ubuntu-26.04'
         description: 'Runner label for the library checks and the Android smoke build.'
       native_smoke_android:
         required: false
@@ -83,7 +93,7 @@ jobs:
     outputs:
       node-version: ${{ steps.node.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Resolve Node version
         id: node
@@ -124,7 +134,7 @@ jobs:
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Validate syzygy.yml
         shell: bash
@@ -169,7 +179,7 @@ jobs:
       # when a lockfile exists. Two mutually exclusive steps keep it valid.
       - name: Set up Node (npm cache)
         if: ${{ steps.lock.outputs.has_lock == 'true' }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ needs.resolve.outputs.node-version }}
           cache: npm
@@ -177,7 +187,7 @@ jobs:
 
       - name: Set up Node (no cache, no lockfile)
         if: ${{ steps.lock.outputs.has_lock != 'true' }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ needs.resolve.outputs.node-version }}
 
@@ -286,7 +296,7 @@ jobs:
 
       - name: Upload coverage
         if: always() && inputs.coverage && inputs.upload_artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage
           path: ${{ inputs.working_directory }}/coverage/
@@ -313,16 +323,16 @@ jobs:
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up JDK
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: ${{ inputs.native_java_version }}
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ needs.resolve.outputs.node-version }}
 
@@ -352,10 +362,12 @@ jobs:
     name: native-smoke-ios
     if: ${{ inputs.native_smoke_ios }}
     needs: resolve
-    runs-on: macos-latest
+    runs-on: macos-26
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Validate scheme input
         shell: bash
@@ -368,7 +380,7 @@ jobs:
           fi
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ needs.resolve.outputs.node-version }}
 
@@ -402,3 +414,31 @@ jobs:
           fi
           xcodebuild -workspace "${WS[0]}" -scheme "$SCHEME" -configuration Debug \
             -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build
+
+  breaking-check:
+    if: ${{ inputs.breaking_check }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node_version }}
+      - name: Fetch the break check
+        shell: bash
+        env:
+          ORG_SHA: ${{ inputs.org_config_sha }}
+        run: |
+          set -euo pipefail
+          DIR="$RUNNER_TEMP/breakcheck"; mkdir -p "$DIR"
+          for f in rn.sh ts_surface.js; do
+            curl -fsSL "https://raw.githubusercontent.com/Syzygy-Hub/.github/${ORG_SHA}/engineering/tooling/breakcheck/$f" -o "$DIR/$f"
+          done
+      - name: Compare the public API with the baseline
+        shell: bash
+        env:
+          BASELINE: ${{ inputs.breaking_baseline }}
+          WORKDIR: ${{ inputs.working_directory }}
+        run: bash "$RUNNER_TEMP/breakcheck/rn.sh" "$GITHUB_WORKSPACE/$WORKDIR" "$BASELINE"

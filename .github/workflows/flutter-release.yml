@@ -43,13 +43,13 @@ permissions: {}
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     outputs:
       version: ${{ steps.version.outputs.VERSION }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Validate inputs, tag and syzygy.yml version
         id: version
@@ -91,13 +91,13 @@ jobs:
 
   release:
     needs: validate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
       # id-token is only used when pub_auth == 'oidc' (pub.dev OIDC). It is inert in 'credentials' mode.
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Extract CHANGELOG entry
         env:

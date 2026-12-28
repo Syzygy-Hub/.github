@@ -98,6 +98,16 @@ name: iOS CI
 on:
   workflow_call:
     inputs:
+      breaking_check:
+        required: false
+        type: boolean
+        default: false
+        description: 'Fail if the public API no longer covers breaking_baseline (engineering/tooling/breakcheck).'
+      breaking_baseline:
+        required: false
+        type: string
+        default: '3.5.0'
+        description: 'Release tag the public API is compared with.'
       coverage:
         required: false
         type: boolean
@@ -121,7 +131,7 @@ on:
       runner:
         required: false
         type: string
-        default: 'macos-latest'
+        default: 'macos-26'
         description: 'GitHub runner label. Must be a macOS runner.'
       project_type:
         required: false
@@ -146,7 +156,7 @@ on:
       xcode_version:
         required: false
         type: string
-        default: ''
+        default: '26.6'
         description: "Xcode major.minor to select, e.g. '16.2'. Empty keeps the runner default. Must be installed at /Applications/Xcode_<version>.app."
       ios_simulator_device:
         required: false
@@ -202,7 +212,7 @@ jobs:
       ORG_CONFIG_SHA: ${{ inputs.org_config_sha }}
       COVERAGE: ${{ inputs.coverage }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Validate syzygy.yml
         shell: bash
@@ -444,7 +454,7 @@ jobs:
 
       - name: Cache SwiftPM build
         if: ${{ inputs.project_type == 'spm' }}
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ inputs.working_directory }}/.build
           key: ${{ runner.os }}-spm-${{ hashFiles('**/Package.resolved', '**/Package.swift') }}
@@ -453,7 +463,7 @@ jobs:
 
       - name: Cache Xcode DerivedData
         if: ${{ inputs.project_type == 'xcode' }}
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/Library/Developer/Xcode/DerivedData
           key: ${{ runner.os }}-xcode-${{ hashFiles('**/Package.resolved', '**/*.xcodeproj/project.pbxproj', '**/*.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
@@ -656,8 +666,41 @@ jobs:
 
       - name: Upload test artifacts
         if: ${{ always() && inputs.upload_artifacts }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-artifacts
           path: ${{ inputs.working_directory }}/.build/reports/
           if-no-files-found: warn
+
+  breaking-check:
+    if: ${{ inputs.breaking_check }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Select Xcode
+        shell: bash
+        env:
+          XCODE_VERSION: ${{ inputs.xcode_version }}
+        run: |
+          set -euo pipefail
+          if [ -n "$XCODE_VERSION" ]; then sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer"; fi
+          xcodebuild -version
+      - name: Fetch the break check
+        shell: bash
+        env:
+          ORG_SHA: ${{ inputs.org_config_sha }}
+        run: |
+          set -euo pipefail
+          DIR="$RUNNER_TEMP/breakcheck"; mkdir -p "$DIR"
+          for f in ios.sh; do
+            curl -fsSL "https://raw.githubusercontent.com/Syzygy-Hub/.github/${ORG_SHA}/engineering/tooling/breakcheck/$f" -o "$DIR/$f"
+          done
+      - name: Compare the public API with the baseline
+        shell: bash
+        env:
+          BASELINE: ${{ inputs.breaking_baseline }}
+          WORKDIR: ${{ inputs.working_directory }}
+        run: bash "$RUNNER_TEMP/breakcheck/ios.sh" "$GITHUB_WORKSPACE/$WORKDIR" "$BASELINE"

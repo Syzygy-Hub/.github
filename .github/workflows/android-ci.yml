@@ -66,6 +66,16 @@ name: Android CI
 on:
   workflow_call:
     inputs:
+      breaking_check:
+        required: false
+        type: boolean
+        default: false
+        description: 'Fail if the public API no longer covers breaking_baseline (engineering/tooling/breakcheck).'
+      breaking_baseline:
+        required: false
+        type: string
+        default: '3.5.0'
+        description: 'Release tag the public API is compared with.'
       coverage:
         required: false
         type: boolean
@@ -94,7 +104,7 @@ on:
       runner:
         required: false
         type: string
-        default: 'ubuntu-latest'
+        default: 'ubuntu-26.04'
         description: 'GitHub runner label. Use a Linux runner for instrumented_tests.'
       project_type:
         required: false
@@ -155,7 +165,7 @@ jobs:
       COVERAGE: ${{ inputs.coverage }}
       ORG_CONFIG_SHA: ${{ inputs.org_config_sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Validate syzygy.yml
         shell: bash
@@ -218,13 +228,13 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           java-version: ${{ inputs.java_version }}
           distribution: 'temurin'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
         with:
           cache-read-only: ${{ inputs.gradle_cache_read_only }}
 
@@ -275,7 +285,7 @@ jobs:
 
       - name: Upload test results
         if: ${{ always() && inputs.upload_artifacts }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: |
@@ -336,7 +346,7 @@ jobs:
     env:
       MODULE: ${{ inputs.module }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Resolve task paths
         id: paths
@@ -353,13 +363,13 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           java-version: ${{ inputs.java_version }}
           distribution: 'temurin'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
         with:
           cache-read-only: ${{ inputs.gradle_cache_read_only }}
 
@@ -381,9 +391,39 @@ jobs:
 
       - name: Upload instrumented test results
         if: ${{ always() && inputs.upload_artifacts }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: instrumented-test-results
           # '**' also covers module ':' on a multi-module repo (e.g. app/build/...).
           path: ${{ inputs.working_directory }}/${{ steps.paths.outputs.module_dir }}**/build/reports/androidTests
           if-no-files-found: warn
+
+  breaking-check:
+    if: ${{ inputs.breaking_check }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.java_version }}
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Fetch the break check
+        shell: bash
+        env:
+          ORG_SHA: ${{ inputs.org_config_sha }}
+        run: |
+          set -euo pipefail
+          DIR="$RUNNER_TEMP/breakcheck"; mkdir -p "$DIR"
+          for f in android.sh jvm_surface.py; do
+            curl -fsSL "https://raw.githubusercontent.com/Syzygy-Hub/.github/${ORG_SHA}/engineering/tooling/breakcheck/$f" -o "$DIR/$f"
+          done
+      - name: Compare the public API with the baseline
+        shell: bash
+        env:
+          BASELINE: ${{ inputs.breaking_baseline }}
+          WORKDIR: ${{ inputs.working_directory }}
+        run: bash "$RUNNER_TEMP/breakcheck/android.sh" "$GITHUB_WORKSPACE/$WORKDIR" "$BASELINE"

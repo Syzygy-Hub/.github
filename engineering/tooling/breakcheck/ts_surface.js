@@ -37,6 +37,8 @@ function surface(dir) {
       if (sym.flags & ts.SymbolFlags.Alias) sym = c.getAliasedSymbol(sym);
       const decl = (sym.declarations || [])[0], item = { members: new Map() };
       if (sym.flags & (ts.SymbolFlags.Value)) item.value = shape(c.getTypeOfSymbolAtLocation(sym, decl), decl);
+      // A version constant's literal ('3.5.0') changes with every release; only its being a string matters.
+      if (item.value && /VERSION/.test(sym.getName()) && /^"\d+\.\d+\.\d+"$/.test(item.value.text || '')) item.value = { text: 'string' };
       if (sym.flags & (ts.SymbolFlags.Interface | ts.SymbolFlags.Class | ts.SymbolFlags.TypeAlias | ts.SymbolFlags.Enum)) {
         const t = c.getDeclaredTypeOfSymbol(sym);
         item.kind = sym.flags & ts.SymbolFlags.Class ? 'class' : sym.flags & ts.SymbolFlags.Interface ? 'interface' : sym.flags & ts.SymbolFlags.Enum ? 'enum' : 'type';

@@ -442,6 +442,7 @@ AI contract protocols (`LLMProvider`, `EmbeddingProvider`, etc.) must not accept
 - The protocol accepts a **credential provider** or **token provider** interface defined in `Foundation` or `Services`.
 - The credential provider is responsible for fetching, refreshing, and supplying tokens at call time.
 - Concrete values (API keys, bearer tokens) are injected by `Services` or the application layer — never hardcoded, never stored in a contract protocol, and never committed to source control.
+- A key that a person types into AI Settings is kept in the platform's secure storage, never logged, and can be cleared.
 
 ```
 // WRONG — never do this
@@ -463,7 +464,7 @@ The standard layering is:
 2. **`syzygy-services-{platform}`** — provides concrete implementations (e.g. `AnthropicLLMProvider`) and wires them to the protocol slots via the DI container.
 3. **App layer** — calls into `Services` to resolve the AI protocols; never constructs provider instances directly.
 
-`Base` may reference AI contract protocols for shared UI/logic that needs to call AI, but `Base` must never instantiate or depend on a concrete provider. The implementation is always injected from `Services` or above.
+`Base` screens and logic use the AI contract protocols only. From 3.5.7, one place may create a provider: the app's composition root in `Base`. It creates the built-in **demo provider** by default (no key, no network), or a connector the user picks in AI Settings and supplies their own key for. No other part of `Base`, and nothing in `Core` or `Foundation`, depends on a concrete provider.
 
 ---
 

@@ -28,7 +28,7 @@ Syzygy is an AI-enabled cross-platform engineering framework. Every layer above 
                                     Syzygy Example App
 ```
 
-UI has no Syzygy dependency since 3.5.0; it sits in this row as a peer layer. Base includes Foundation, Core, Services and UI. The example apps add AI.
+From 3.5.7, UI depends on Foundation only, like the other layers in this row. Base includes Foundation, Core, Services, UI and AI, with a demo AI provider by default. (In 3.5.0, UI had no Syzygy dependency and Base had no AI.)
 
 ## Design principle
 

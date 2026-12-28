@@ -30,7 +30,7 @@ The ecosystem has 24 platform repositories (6 layers x 4 platforms: iOS, Android
                                     Syzygy Example App
 ```
 
-UI has no Syzygy dependency since 3.5.0; it sits in this row as a peer layer. Base includes Foundation, Core, Services and UI. The example apps add AI.
+From 3.5.7, UI depends on Foundation only, like the other layers in this row. Base includes Foundation, Core, Services, UI and AI, with a demo AI provider by default. (In 3.5.0, UI had no Syzygy dependency and Base had no AI.)
 
 ## Layers
 
@@ -95,7 +95,7 @@ The AI layer was released as `1.0.0` and `1.1.0`, then `3.0.0` and `3.5.0`. The 
 
 ## The Independence Principle
 
-Core, Services and AI depend on Foundation abstractions **only**, and UI depends on no Syzygy library. None of the peer layers depends on any other peer layer. They are composed only in applications: Base and the example apps, through dependency injection.
+Core, Services, UI and AI depend on Foundation **only** (UI from 3.5.7). None of the peer layers depends on any other peer layer. They are composed only in applications: Base and the example apps, through dependency injection.
 
 - **Consequence 1**: remove AI completely and the rest of Syzygy still compiles and runs.
 - **Consequence 2**: take Foundation plus AI alone and build an AI application without adopting UI, Core or Services.

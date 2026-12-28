@@ -35,7 +35,7 @@ The name comes from the astronomical term for when celestial bodies align — re
                                     Syzygy Example App
 ```
 
-UI has no Syzygy dependency since 3.5.0; it sits in this row as a peer layer. Base includes Foundation, Core, Services and UI. The example apps add AI.
+From 3.5.7, UI depends on Foundation only, like the other layers in this row. Base includes Foundation, Core, Services, UI and AI, with a demo AI provider by default. (In 3.5.0, UI had no Syzygy dependency and Base had no AI.)
 
 ## Layers
 
@@ -75,7 +75,7 @@ Registry publishing is platform-specific. Flutter publishes to pub.dev inside `f
 ## Design principles
 
 - **Every layer above Foundation is independently usable** — adopt only what you need
-- **No peer layer depends on another peer** — Core, Services and AI depend only on Foundation, and UI depends on no Syzygy library
+- **No peer layer depends on another peer** — Core, Services, UI and AI depend only on Foundation (UI from 3.5.7)
 - **Apps compose, libraries don't** — dependency injection happens in Base and the example apps, not in the library layers
 
 ## Start here

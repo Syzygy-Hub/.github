@@ -177,9 +177,14 @@ def layer_folder(showcase, layer):
 
 
 def renamed(text):
+    """The text with Example's name in place of Base's, and its imports in one order: the name decides their order."""
     for old, new in RENAMES:
         text = text.replace(old, new)
-    return text
+    lines = text.split("\n")
+    spots = [i for i, line in enumerate(lines) if line.startswith("import ")]
+    for spot, line in zip(spots, sorted(lines[i] for i in spots)):
+        lines[spot] = line
+    return "\n".join(lines)
 
 
 def check(platform, root):

@@ -146,43 +146,34 @@ lint_rn() {
     return 0
   fi
 
-  # Determine which ESLint config variant to fetch.
-  # UI / Base / Services repos have JSX → use .eslintrc.json (React).
-  # Foundation / Core repos are pure TS → use .eslintrc.ts.json.
-  _eslint_file=".eslintrc.json"
+  # Flat ESLint 9 configs. Repos with JSX (UI, Services, Base, Example) use the app config; pure TypeScript
+  # libraries (Foundation, Core, AI) use the library config.
+  _remote_file="eslint.config.mjs"
   _repo_name=""
   if [ -f "syzygy.yml" ]; then
     _repo_name=$(grep '^name:' syzygy.yml 2>/dev/null | head -1 | sed 's/^name:[[:space:]]*//')
   fi
 
   case "$_repo_name" in
-    *-foundation-*|*-core-*)
-      _remote_file=".eslintrc.ts.json"
-      ;;
-    *)
-      _remote_file=".eslintrc.json"
+    *-foundation-*|*-core-*|*-ai-*)
+      _remote_file="eslint.config.ts.mjs"
       ;;
   esac
 
-  # Escape hatch: SYZYGY_LINT_LOCAL=1 uses local config if available
+  # Escape hatch: SYZYGY_LINT_LOCAL=1 uses the repo's own config
   if [ "$SYZYGY_LINT_LOCAL" = "1" ]; then
     dim "pre-push: SYZYGY_LINT_LOCAL=1 — using local config (offline mode)"
     dim "pre-push: running eslint…"
-    # Use the repo's own npm run lint if available; fall back to npx eslint.
-    if grep -q '"lint"' package.json 2>/dev/null; then
-      npm run lint --silent || return $?
-    else
-      npx eslint src --ext .ts,.tsx --max-warnings=0 || return $?
-    fi
+    npm run lint --silent || return $?
     return 0
   fi
 
   dim "pre-push: fetching ESLint + Prettier configs…"
-  fetch_config "${CONFIG_BASE_URL}/rn/${_remote_file}" ".eslintrc.json.pre-push-tmp"
-  fetch_config "${CONFIG_BASE_URL}/rn/.prettierrc"     ".prettierrc.pre-push-tmp"
+  fetch_config "${CONFIG_BASE_URL}/rn/${_remote_file}" "eslint.config.mjs.pre-push-tmp"
+  fetch_config "${CONFIG_BASE_URL}/rn/.prettierrc" ".prettierrc.pre-push-tmp"
 
-  # Swap in the org configs, run lint, then restore.
-  for _f in .eslintrc.json .prettierrc; do
+  # Swap in the org configs, run lint, then restore the repo's own files.
+  for _f in eslint.config.mjs .prettierrc; do
     if [ -f "$_f" ]; then
       cp "$_f" "${_f}.pre-push-bak"
     fi
@@ -190,7 +181,7 @@ lint_rn() {
     rm -f "${_f}.pre-push-tmp"
   done
 
-  # Remove local .eslintrc.js/.cjs that would take precedence.
+  # Remove legacy ESLint 8 config files that would otherwise be read alongside the flat config.
   _had_eslintrc_js=false
   _had_eslintrc_cjs=false
   if [ -f ".eslintrc.js" ];  then _had_eslintrc_js=true;  mv ".eslintrc.js"  ".eslintrc.js.pre-push-bak";  fi
@@ -198,16 +189,10 @@ lint_rn() {
 
   dim "pre-push: running eslint…"
   _rc=0
-  # Use the repo's own npm run lint if available (it knows the right
-  # --ext and src/ paths); fall back to npx eslint for bare repos.
-  if grep -q '"lint"' package.json 2>/dev/null; then
-    npm run lint --silent || _rc=$?
-  else
-    npx eslint src --ext .ts,.tsx --max-warnings=0 || _rc=$?
-  fi
+  npm run lint --silent || _rc=$?
 
   # Restore originals
-  for _f in .eslintrc.json .prettierrc; do
+  for _f in eslint.config.mjs .prettierrc; do
     if [ -f "${_f}.pre-push-bak" ]; then
       mv "${_f}.pre-push-bak" "$_f"
     else

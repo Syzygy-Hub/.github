@@ -57,27 +57,27 @@ This folder contains the canonical shared lint configuration files for all Syzyg
 
 ## rn/
 
-**Files:** `.eslintrc.json` (app repos), `.eslintrc.ts.json` (pure TypeScript library repos), `.prettierrc` (all RN repos)
+**Files:** `eslint.config.mjs` (app repos), `eslint.config.ts.mjs` (pure TypeScript library repos), `.prettierrc` (all RN repos)
 
 **Consumed by:** all `syzygy-*-rn` repos (foundation, ui, core, services, base, and future RN libraries/apps).
 
-**Fetched via:** the `org_config_sha` and `eslint_config` inputs in `rn-ci.yml`. The workflow curls the chosen ESLint config and saves it as `.eslintrc.json` at the repo root. It also removes any local `.eslintrc.js` / `.eslintrc.cjs` to prevent precedence conflicts.
+**Fetched via:** the `org_config_sha` and `eslint_config` inputs in `rn-ci.yml`. The workflow curls the chosen ESLint config and saves it as `eslint.config.mjs` at the repo root. It also removes any local `.eslintrc.js` / `.eslintrc.cjs` to prevent precedence conflicts.
 
 ### When to use each ESLint config
 
 | Config file | Use when |
 |---|---|
-| `.eslintrc.json` | The repo contains React Native components, screens, hooks, or any JSX/TSX. Default for app repos (`syzygy-base-rn`, `syzygy-ui-rn`). |
-| `.eslintrc.ts.json` | The repo is a pure TypeScript library with no React or JSX (e.g. `syzygy-foundation-rn`, `syzygy-core-rn`). |
+| `eslint.config.mjs` | The repo contains React Native components, screens, hooks, or any JSX/TSX. Default for app repos (`syzygy-base-rn`, `syzygy-ui-rn`). |
+| `eslint.config.ts.mjs` | The repo is a pure TypeScript library with no React or JSX (e.g. `syzygy-foundation-rn`, `syzygy-core-rn`). |
 
-Pass the config filename via the `eslint_config` input to `rn-ci.yml`. The fetched file is always saved as `.eslintrc.json` so ESLint auto-discovers it without extra configuration.
+Pass the config filename via the `eslint_config` input to `rn-ci.yml`. The fetched file is always saved as `eslint.config.mjs` so ESLint auto-discovers it without extra configuration.
 
-### `.eslintrc.json` — React Native app config
+### `eslint.config.mjs` — React Native app config
 
 **Key rules enforced:**
-- Parser: `@typescript-eslint/parser` with JSX enabled (`ecmaFeatures.jsx: true`)
-- Plugins: `@typescript-eslint`, `react`, `react-hooks`, `react-native`, `import`
-- Extends: `eslint:recommended`, `plugin:@typescript-eslint/recommended`, `plugin:react/recommended`, `plugin:react-hooks/recommended`, `eslint-config-prettier` (last — disables formatting rules conflicting with Prettier)
+- Parser: `typescript-eslint` (flat config), JSX allowed for `**/*.{ts,tsx,js,jsx}`
+- Plugins: `typescript-eslint`, `react`, `react-hooks` (only `rules-of-hooks` and `exhaustive-deps`), `react-native`, `import`
+- Extends: `@eslint/js` recommended, `typescript-eslint` recommended, `react` flat recommended, `eslint-config-prettier` (last — disables formatting rules conflicting with Prettier)
 - `@typescript-eslint/no-unused-vars`: warn (ignores underscore-prefixed args and vars)
 - `@typescript-eslint/no-explicit-any`: warn
 - `react/prop-types`: off (TypeScript provides type safety)
@@ -85,9 +85,9 @@ Pass the config filename via the `eslint_config` input to `rn-ci.yml`. The fetch
 - `react-native/no-inline-styles`: warn
 - `react-native/no-unused-styles`: warn
 - `import/order`: warn — enforces import group ordering with alphabetical sort and blank lines between groups
-- Ignore patterns: `dist`, `node_modules`, `lib`, `build`
+- Ignore patterns: `dist`, `node_modules`, `lib`, `build`, `metro.config.js`
 
-### `.eslintrc.ts.json` — Pure TypeScript library config
+### `eslint.config.ts.mjs` — Pure TypeScript library config
 
 **Key rules enforced:**
 - Parser: `@typescript-eslint/parser` — no JSX

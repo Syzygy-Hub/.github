@@ -31,11 +31,11 @@ on:
       eslint_config:
         required: false
         type: string
-        default: '.eslintrc.json'
+        default: 'eslint.config.mjs'
         description: |
           ESLint config filename to fetch from engineering/tooling/rn/.
-          Use '.eslintrc.json' for React Native app repos (default).
-          Use '.eslintrc.ts.json' for pure TypeScript library repos (e.g. syzygy-foundation-rn).
+          Use 'eslint.config.mjs' for React Native app repos (default).
+          Use 'eslint.config.ts.mjs' for pure TypeScript library repos (e.g. syzygy-foundation-rn).
       upload_artifacts:
         required: false
         type: boolean
@@ -215,12 +215,12 @@ jobs:
           ESLINT_CONFIG: ${{ inputs.eslint_config }}
         run: |
           set -euo pipefail
-          # Remove local eslintrc.js/.cjs first: they take precedence over the fetched .json.
+          # Remove legacy ESLint 8 config files first; the fetched flat config is saved as eslint.config.mjs.
           # Runner checkout only; repo files are not modified.
-          rm -f .eslintrc.js .eslintrc.cjs
+          rm -f .eslintrc.js .eslintrc.cjs .eslintrc.json .eslintrc.ts.json
           curl -fsSL \
             "https://raw.githubusercontent.com/Syzygy-Hub/.github/${ORG_SHA}/engineering/tooling/rn/${ESLINT_CONFIG}" \
-            -o .eslintrc.json
+            -o eslint.config.mjs
           curl -fsSL \
             "https://raw.githubusercontent.com/Syzygy-Hub/.github/${ORG_SHA}/engineering/tooling/rn/.prettierrc" \
             -o .prettierrc

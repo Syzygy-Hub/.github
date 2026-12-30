@@ -20,5 +20,5 @@ Thumbs.db
 # These files are fetched by CI at runtime from this repo and should
 # not be committed in consuming repos under these names.
 .swiftlint.yml.fetched
-.eslintrc.json.fetched
+eslint.config.mjs.fetched
 analysis_options.yaml.fetched

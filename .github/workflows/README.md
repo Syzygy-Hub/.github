@@ -91,7 +91,7 @@ The ktlint editorconfig is fetched to `<repo root>/.editorconfig` only when the 
 | `upload_artifacts` | boolean | `true` | all | Upload `coverage/`. |
 | `node_version` | string | `22` | all | Node major. Ignored when `node_version_from_engines` is true. |
 | `node_version_from_engines` | boolean | `false` | app repos | Read the minimum major from `package.json` `engines.node`. See the range rule below. |
-| `eslint_config` | string | `.eslintrc.json` | all | Config fetched from `engineering/tooling/rn/`. Use `.eslintrc.ts.json` for pure TypeScript libraries. |
+| `eslint_config` | string | `eslint.config.mjs` | all | Config fetched from `engineering/tooling/rn/`. Use `eslint.config.ts.mjs` for pure TypeScript libraries. |
 | `native_smoke_android` | boolean | `false` | app repos | Runs `./gradlew assembleDebug` in `<working_directory>/android`. |
 | `native_java_version` | string | `17` | `native_smoke_android` | JDK for the Android smoke build (`17` or `21`). |
 | `native_smoke_ios` | boolean | `false` | app repos | Runs `pod install` and an `iphonesimulator` `xcodebuild` in `<working_directory>/ios` on `macos-latest`. |
@@ -197,7 +197,7 @@ jobs:
     uses: Syzygy-Hub/.github/.github/workflows/rn-ci.yml@main
     with:
       node_version: '22'
-      eslint_config: '.eslintrc.ts.json'
+      eslint_config: 'eslint.config.ts.mjs'
       coverage: true
 ```
 
@@ -209,7 +209,7 @@ jobs:
     uses: Syzygy-Hub/.github/.github/workflows/rn-ci.yml@main
     with:
       node_version_from_engines: true
-      eslint_config: '.eslintrc.json'
+      eslint_config: 'eslint.config.mjs'
       native_smoke_android: true
       native_smoke_ios: true
       native_ios_scheme: <Scheme>

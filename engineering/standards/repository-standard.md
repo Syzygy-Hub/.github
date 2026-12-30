@@ -145,10 +145,10 @@ Every Syzygy repo must contain:
 ├── LICENSE             ← MIT
 └── tooling/            ← platform lint config (fetched from .github)
     └── {platform}/
-        └── .swiftlint.yml | .editorconfig | .eslintrc.json | .eslintrc.ts.json | analysis_options.yaml
+        └── .swiftlint.yml | .editorconfig | eslint.config.mjs | eslint.config.ts.mjs | analysis_options.yaml
 ```
 
-> **RN repos:** Use `.eslintrc.json` for React Native app repos; use `.eslintrc.ts.json` for pure TypeScript library repos (e.g. `syzygy-foundation-rn`). See the [Tooling](#tooling) section for details.
+> **RN repos:** Use `eslint.config.mjs` for React Native app repos; use `eslint.config.ts.mjs` for pure TypeScript library repos (e.g. `syzygy-foundation-rn`). See the [Tooling](#tooling) section for details.
 
 ---
 
@@ -242,8 +242,8 @@ Each repo fetches its lint config from the canonical source in this repo:
 |---|---|
 | iOS | `engineering/tooling/ios/.swiftlint.yml` |
 | Android | `engineering/tooling/android/.editorconfig` |
-| RN (app) | `engineering/tooling/rn/.eslintrc.json` + `.prettierrc` |
-| RN (TS library) | `engineering/tooling/rn/.eslintrc.ts.json` + `.prettierrc` |
+| RN (app) | `engineering/tooling/rn/eslint.config.mjs` + `.prettierrc` |
+| RN (TS library) | `engineering/tooling/rn/eslint.config.ts.mjs` + `.prettierrc` |
 | Flutter app/package | `engineering/tooling/flutter/analysis_options.yaml` (`flutter_lints`) |
 | Pure-Dart library | `engineering/tooling/dart/analysis_options.yaml` (`lints`) |
 
@@ -267,15 +267,15 @@ There are two ESLint configs for RN repos — choose based on what the repo cont
 
 | Config | File | Use when |
 |---|---|---|
-| React Native app | `.eslintrc.json` | The repo contains React Native components, screens, hooks, or any JSX/TSX. Includes `react`, `react-hooks`, `react-native`, and `import` plugins. |
-| TypeScript library | `.eslintrc.ts.json` | The repo is a pure TypeScript library with no React or JSX (e.g. `syzygy-foundation-rn`, `syzygy-core-rn`). Requires only `@typescript-eslint`. |
+| React Native app | `eslint.config.mjs` | The repo contains React Native components, screens, hooks, or any JSX/TSX. Includes `react`, `react-hooks`, `react-native`, and `import` plugins. |
+| TypeScript library | `eslint.config.ts.mjs` | The repo is a pure TypeScript library with no React or JSX (e.g. `syzygy-foundation-rn`, `syzygy-core-rn`). Requires only `@typescript-eslint`. |
 
 **CI fetch — React Native app repo:**
 ```yaml
 - name: Lint
   run: |
-    curl -fsSL https://raw.githubusercontent.com/Syzygy-Hub/.github/main/engineering/tooling/rn/.eslintrc.json \
-      -o .eslintrc.json
+    curl -fsSL https://raw.githubusercontent.com/Syzygy-Hub/.github/main/engineering/tooling/rn/eslint.config.mjs \
+      -o eslint.config.mjs
     curl -fsSL https://raw.githubusercontent.com/Syzygy-Hub/.github/main/engineering/tooling/rn/.prettierrc \
       -o .prettierrc
     npm run lint
@@ -285,14 +285,14 @@ There are two ESLint configs for RN repos — choose based on what the repo cont
 ```yaml
 - name: Lint
   run: |
-    curl -fsSL https://raw.githubusercontent.com/Syzygy-Hub/.github/main/engineering/tooling/rn/.eslintrc.ts.json \
-      -o .eslintrc.json
+    curl -fsSL https://raw.githubusercontent.com/Syzygy-Hub/.github/main/engineering/tooling/rn/eslint.config.ts.mjs \
+      -o eslint.config.mjs
     curl -fsSL https://raw.githubusercontent.com/Syzygy-Hub/.github/main/engineering/tooling/rn/.prettierrc \
       -o .prettierrc
     npm run lint
 ```
 
-> The `.eslintrc.ts.json` is fetched and saved as `.eslintrc.json` at the root so ESLint auto-discovers it without any extra configuration. Both variants share the same `.prettierrc`.
+> The `eslint.config.ts.mjs` is fetched and saved as `eslint.config.mjs` at the root so ESLint auto-discovers it without any extra configuration. Both variants share the same `.prettierrc`.
 
 ### Shared Lint Configuration
 
@@ -302,8 +302,8 @@ All Syzygy repos consume shared lint rules from the `Syzygy-Hub/.github` reposit
 |---|---|---|
 | iOS | `engineering/tooling/ios/.swiftlint.yml` | SwiftLint rules |
 | Android | `engineering/tooling/android/.editorconfig` | ktlint config and EditorConfig |
-| React Native | `engineering/tooling/rn/.eslintrc.json` + `.prettierrc` | ESLint and Prettier |
-| React Native (TS library) | `engineering/tooling/rn/.eslintrc.ts.json` + `.prettierrc` | ESLint (TypeScript-only, no JSX) |
+| React Native | `engineering/tooling/rn/eslint.config.mjs` + `.prettierrc` | ESLint and Prettier |
+| React Native (TS library) | `engineering/tooling/rn/eslint.config.ts.mjs` + `.prettierrc` | ESLint (TypeScript-only, no JSX) |
 | Flutter app/package | `engineering/tooling/flutter/analysis_options.yaml` | Dart analyzer rules (`flutter_lints`) |
 | Pure-Dart library | `engineering/tooling/dart/analysis_options.yaml` | Dart analyzer rules (`lints`) |
 
@@ -411,7 +411,7 @@ Node.js version passed to `actions/setup-node`.
 eslint_config:
   required: false
   type: string
-  default: '.eslintrc.json'
+  default: 'eslint.config.mjs'
 ```
 
 ESLint config filename to fetch from `engineering/tooling/rn/`. See [RN ESLint config variants](#rn-eslint-config-variants) above for when to use each value.
@@ -485,7 +485,7 @@ jobs:
   ci:
     uses: Syzygy-Hub/.github/.github/workflows/rn-ci.yml@main
     with:
-      eslint_config: '.eslintrc.ts.json'   # pure TS library
+      eslint_config: 'eslint.config.ts.mjs'   # pure TS library
       node_version: '22'
       coverage: true
       upload_artifacts: true

@@ -61,7 +61,7 @@ Foundation, Core, Services, and AI Flutter repos are pure-Dart contract librarie
 Lint configs are fetched from the org-level `.github` repo **on every push** (not cached locally):
 - iOS: `.swiftlint.yml`
 - Android: `.editorconfig`
-- React Native: `.eslintrc.json` (or `.eslintrc.ts.json` for pure TS repos) + `.prettierrc`
+- React Native: `eslint.config.mjs` (or `eslint.config.ts.mjs` for pure TS repos) + `.prettierrc`
 - Flutter app/package: `tooling/flutter/analysis_options.yaml`
 - Pure-Dart library: `tooling/dart/analysis_options.yaml`
 
@@ -110,7 +110,7 @@ Android's `./gradlew ktlintCheck` can take 10–20 seconds on first run (Gradle 
 |---|---|---|---|
 | **iOS** | SwiftLint | `.swiftlint.yml` | `brew install swiftlint` |
 | **Android** | ktlint (via Gradle) | `.editorconfig` | Included in `build.gradle.kts` |
-| **React Native** | ESLint + Prettier | `.eslintrc.json` + `.prettierrc` | `npm install` |
+| **React Native** | ESLint + Prettier | `eslint.config.mjs` + `.prettierrc` | `npm install` |
 | **Flutter app/package** | `flutter analyze` | `tooling/flutter/analysis_options.yaml` | Included with Flutter SDK |
 | **Pure-Dart library** | `dart analyze` | `tooling/dart/analysis_options.yaml` | Included with Dart SDK |
 

@@ -54,6 +54,7 @@ Callers pin the Hub ref in `uses:`, for example `uses: Syzygy-Hub/.github/.githu
 | `ios_simulator_os` | string | `''` | `project_type: xcode` | Simulator iOS version. Empty means auto-detect. Must be installed on the runner image. |
 | `xcodebuild_extra_args` | string | `''` | `project_type: xcode` | Extra `xcodebuild` arguments for the build and test commands. Whitespace-split, no quoting. Example: `-skipPackagePluginValidation`. |
 | `build_ios_simulator` | boolean | `true` | `project_type: spm` | Also builds for the iOS Simulator, so `#if os(iOS)` code compiles. Skipped when `Package.swift` declares no iOS platform. |
+| `test_ios_simulator` | boolean | `false` | `project_type: spm` | Also run the package tests on an iPhone simulator, for tests that compile only for iOS. |
 | `swiftlint_version` | string | `0.59.1` | all | SwiftLint release downloaded from GitHub Releases (`portable_swiftlint.zip`). The installed `swiftlint version` must equal this value. The release publishes no checksum asset, so the pin is by version only. |
 
 **Simulator auto-detect (`project_type: xcode`, both fields empty):** the step selects the newest iOS runtime available to the chosen Xcode, then the newest iPhone on that runtime (highest generation, then Pro Max > Pro > Plus > base). Setting one field keeps the other on auto. Explicit values must be installed on the image. The resolved destination is written to the job summary. The job fails with `::error::` if no matching iPhone is found. With `project_type: spm`, no simulator is selected.

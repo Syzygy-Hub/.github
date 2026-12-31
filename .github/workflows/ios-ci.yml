@@ -54,6 +54,9 @@ name: iOS CI
 #                        #if os(iOS) code compiles (swift build compiles for macOS
 #                        only). Skipped when Package.swift declares no iOS platform.
 #                        Default true.
+#   test_ios_simulator   'spm' only: also run the tests on an iPhone simulator, so that
+#                        tests inside #if os(iOS) or canImport(UIKit) run (swift test
+#                        runs on macOS only). Default false.
 #   swiftlint_version    SwiftLint release, downloaded from GitHub Releases
 #                        (portable_swiftlint.zip). Default '0.59.1'. The download URL
 #                        embeds the version tag, and the installed binary's
@@ -178,6 +181,11 @@ on:
         type: boolean
         default: true
         description: "project_type 'spm' only: also build for the iOS Simulator when Package.swift declares an iOS platform."
+      test_ios_simulator:
+        required: false
+        type: boolean
+        default: false
+        description: "project_type 'spm' only: also run the package tests on an iPhone simulator, for tests that compile only for iOS."
       swiftlint_version:
         required: false
         type: string
@@ -538,6 +546,46 @@ jobs:
           fi
           touch .build/reports/.swift-test-start
           swift test "${ARGS[@]}" 2>&1 | tee .build/reports/swift-test.log
+
+      - name: Test on iOS Simulator (SPM)
+        if: ${{ inputs.project_type == 'spm' && inputs.test_ios_simulator }}
+        run: |
+          set -euo pipefail
+          SCHEME=$(xcodebuild -list -json 2>/dev/null | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)
+          s = (d.get("workspace") or d.get("project") or {}).get("schemes") or []
+          print(([x for x in s if x.endswith("-Package")] or s or [""])[0])')
+          # The first iPhone on the newest iOS runtime this Xcode can use.
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          best = None
+          for rt, devs in json.load(sys.stdin)["devices"].items():
+              m = re.search(r"iOS-(\d+)-(\d+)", rt)
+              phones = [d for d in devs if d["name"].startswith("iPhone")]
+              if m and phones:
+                  key = (int(m.group(1)), int(m.group(2)))
+                  if best is None or key > best[0]:
+                      best = (key, phones[0]["udid"])
+          print(best[1] if best else "")')
+          if [ -z "$SCHEME" ] || [ -z "$UDID" ]; then
+            echo "::error::no scheme ('$SCHEME') or iPhone simulator ('$UDID') found for the iOS tests."
+            exit 1
+          fi
+          RESULT="$RUNNER_TEMP/ios-tests.xcresult"
+          rm -rf "$RESULT"
+          xcodebuild test -quiet \
+            -scheme "$SCHEME" \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/ios-simulator-dd" \
+            -resultBundlePath "$RESULT" \
+            CODE_SIGNING_ALLOWED=NO < /dev/null
+          xcrun xcresulttool get test-results summary --path "$RESULT" --compact | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)
+          n = d.get("totalTestCount") or 0
+          print("iOS simulator tests:", n, "total,", d.get("failedTests"), "failed,", d.get("skippedTests"), "skipped")
+          sys.exit(0 if n else "no tests ran on the simulator")' | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Test (Xcode)
         if: ${{ inputs.project_type == 'xcode' }}

@@ -166,6 +166,13 @@ def _repo_object(item, data, owner, errors):
             else:
                 constraints[layer_key] = value
 
+    # A template may give the versions in its contracts list instead.
+    contracts = data.get("contracts")
+    if not constraints and isinstance(contracts, list):
+        for entry in contracts:
+            if isinstance(entry, dict) and entry.get("version") and entry.get("name") in LAYER_ORDER and entry["name"] != "foundation":
+                constraints[entry["name"]] = entry["version"]
+
     if item["layer"] == EXAMPLE_LAYER:
         depends = data.get("depends_on") or []
         if not isinstance(depends, list):

@@ -572,6 +572,8 @@ jobs:
             echo "::error::no scheme ('$SCHEME') or iPhone simulator ('$UDID') found for the iOS tests."
             exit 1
           fi
+          # Tests with short timers fail while a cold simulator is still starting.
+          xcrun simctl bootstatus "$UDID" -b > /dev/null
           RESULT="$RUNNER_TEMP/ios-tests.xcresult"
           rm -rf "$RESULT"
           xcodebuild test -quiet \

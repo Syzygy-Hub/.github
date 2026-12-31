@@ -7,11 +7,11 @@
 
 ## Supported versions
 
-Security fixes are applied to the latest release of each Syzygy repository, on each platform (iOS, Android, React Native, Flutter). Older major versions are not patched unless the maintainer says otherwise in a release note.
+Security fixes are applied to the latest release of each Syzygy repository, on each platform (iOS, Android, React Native, Flutter). Older versions are not patched unless the maintainer says otherwise in a release note. The [maintenance policy](docs/maintenance-policy.md) says what else is fixed.
 
 | Layer | Supported |
 |---|---|
-| Foundation, UI, Core, Services, AI, Base | Latest release (3.5.0 line) |
+| Foundation, UI, Core, Services, AI, Base | 3.5.7 |
 
 ## Reporting a vulnerability
 
@@ -24,7 +24,7 @@ Report it privately by one of these routes:
 
 Include:
 
-- the repository and version (the tag, for example `3.5.0`) and the platform,
+- the repository and version (the tag, for example `3.5.7`) and the platform,
 - the steps to reproduce, or a minimal sample,
 - the impact as you understand it,
 - whether you have shared the details anywhere else.

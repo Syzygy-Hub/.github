@@ -11,7 +11,7 @@ assignees: ''
 - Repository (for example `syzygy-ui-ios`):
 - Layer: Foundation / UI / Core / Services / AI / Base
 - Platform: iOS / Android / React Native / Flutter
-- Version (the tag, for example `3.5.0`):
+- Version (the tag, for example `3.5.7`):
 
 ## What happened
 

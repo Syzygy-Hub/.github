@@ -99,16 +99,16 @@ Field rules:
 
 Each example must demonstrate **all six layers** on its platform. A layer is demonstrated when at least one user-visible flow exercises that layer's public API.
 
-No example repository exists yet.
+All four example repositories do, from 3.5.7. The [example check](../tooling/example-check/README.md) keeps it that way: it fails when a public feature of a library is not shown.
 
 | Layer | iOS (`syzygy-example-ios`) | Android (`syzygy-example-android`) | RN (`syzygy-example-rn`) | Flutter (`syzygy-example-flutter`) |
 |---|---|---|---|---|
-| Foundation (`foundation`) | to be implemented | to be implemented | to be implemented | to be implemented |
-| UI (`ui`) | to be implemented | to be implemented | to be implemented | to be implemented |
-| Core (`core`) | to be implemented | to be implemented | to be implemented | to be implemented |
-| Services (`services`) | to be implemented | to be implemented | to be implemented | to be implemented |
-| AI (`ai`) | to be implemented | to be implemented | to be implemented | to be implemented |
-| Base (`base`) | to be implemented | to be implemented | to be implemented | to be implemented |
+| Foundation (`foundation`) | Yes | Yes | Yes | Yes |
+| UI (`ui`) | Yes | Yes | Yes | Yes |
+| Core (`core`) | Yes | Yes | Yes | Yes |
+| Services (`services`) | Yes | Yes | Yes | Yes |
+| AI (`ai`) | Yes | Yes | Yes | Yes |
+| Base (`base`) | Yes | Yes | Yes | Yes |
 
 Base is demonstrated through its composition role: the example's dependency injection and wiring follow the Base pattern for that platform.
 

@@ -24,6 +24,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [3.5.7] - 2027-01-01
+
+### Added
+
+- Added `docs/upgrade-3.5.7.md`, what to check when moving from 3.5.0, and `docs/maintenance-policy.md`.
+- Added `engineering/specs/3.5.7.md`, the shared behaviour rules of the release.
+- Added `engineering/tooling/breakcheck/`, which fails when a library no longer covers the public API of a release, and the `breaking_check` and `breaking_baseline` inputs to the four CI workflows.
+  - Callers affected: none need edits. The check is off by default; every library turns it on.
+- Added `engineering/tooling/example-check/`, which fails when a public feature is not shown in an example app or a shared file differs from Base.
+- Added the `test_ios_simulator` input (default `false`) to `ios-ci.yml`: package tests also run on an iPhone simulator.
+  - Callers affected: packages with tests that compile only for iOS should turn it on.
+
+### Changed
+
+- Changed the workflows to fixed runner images (`ubuntu-26.04`, `macos-26` with Xcode 26.6) and current action versions.
+  - Callers affected: none need edits.
+- Changed the React Native lint config to ESLint 9 flat config: `eslint.config.mjs` for repos with components, `eslint.config.ts.mjs` for TypeScript libraries.
+  - Callers affected: every React Native caller must name one of these in `eslint_config` and use ESLint 9. The old `.eslintrc` files are gone.
+- Changed the dependency rules: UI depends on Foundation, and Base includes AI with a demo provider.
+- Changed the ecosystem feed, version tables and descriptions to 3.5.7. The feed also reads library versions from a `contracts` list.
+- Changed `ecosystem-drift.yml` to keep its own schedule on.
+
+---
+
 ## [3.5.0] - 2026-12-27
 
 ### Added
@@ -127,4 +151,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ---
 
 [Unreleased]: https://github.com/Syzygy-Hub/.github/commits/main
+[3.5.7]: https://github.com/Syzygy-Hub/.github/blob/main/CHANGELOG.md#357---2027-01-01
 [3.5.0]: https://github.com/Syzygy-Hub/.github/blob/main/CHANGELOG.md#350---2026-12-27

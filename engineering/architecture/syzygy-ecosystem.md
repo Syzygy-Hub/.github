@@ -39,59 +39,59 @@ From 3.5.7, UI depends on Foundation only, like the other layers in this row. Ba
 - **Role**: Shared contracts, primitives and a typed error model for the layers built on it.
 - **Shared contracts (iOS, verified in source)**: `NetworkClientProtocol`, `ConnectivityProvider`, `AuthProvider`, `StorageProvider`, `LoggerProtocol`, `AnalyticsProvider`. Typed error model: `SyzygyFoundationError` (present on Android, verified in source; the other platforms were not re-checked in this pass). Shared primitives include `SyzygyTimestamp` and `SyzygyVersion`.
 - **Platforms**: iOS (SPM), Android (JitPack), React Native (npm), Flutter (pub.dev).
-- **Status**: 3.5.0 shipped.
+- **Status**: 3.5.7 shipped.
 
 ### syzygy-ui-*
 
 - **Role**: Cross-platform design system with light and dark themes that follow the system.
-- **Position**: Peer sibling. Depends on no Syzygy library since 3.5.0.
+- **Position**: Peer sibling. Depends only on Foundation (from 3.5.7; 3.5.0 depended on no Syzygy library).
 - **Provides**: `SyzygyTheme`, runtime theme switching, custom light and dark themes, and components with the same names on all four platforms. Colours come from one shared token file, `engineering/tooling/tokens/`.
-- **Status**: 3.5.0 shipped.
+- **Status**: 3.5.7 shipped.
 
 ### syzygy-core-*
 
 - **Role**: Dependency injection, navigation, state, events, configuration and logging.
 - **Position**: Peer sibling. Depends only on Foundation.
 - **Provides**: Application-level abstractions, error handling patterns, testable business logic contracts.
-- **Status**: 3.5.0 shipped.
+- **Status**: 3.5.7 shipped.
 
 ### syzygy-services-*
 
 - **Role**: Networking, authentication, secure storage, WebSocket, push and biometrics.
 - **Position**: Peer sibling. Depends only on Foundation.
 - **Provides** (iOS, verified in source): `URLSessionNetworkClient` (an implementation of `NetworkClientProtocol`); `JWTAuthProvider` and `SyzygyAuthProvider` (implementations of `AuthProvider`); `KeychainStorageProvider` and `UserDefaultsStorageProvider` (implementations of `StorageProvider`). Other platforms follow the same pattern; they were not re-checked in this pass.
-- **Status**: 3.5.0 shipped.
+- **Status**: 3.5.7 shipped.
 
 ### syzygy-ai-*
 
-- **Role**: AI contracts, typed streaming, one OpenAI-compatible provider and a bounded agent loop.
+- **Role**: AI contracts, typed streaming, OpenAI-style, Claude and custom providers, a demo provider that needs no key, and a bounded agent loop.
 - **Position**: Peer sibling. Depends only on Foundation contracts, **not** on Core or Services.
 - **Provides** (the shipped surface is defined in [`ai-contract-spec.md`](../standards/ai-contract-spec.md)):
   - `LLMProvider`: `complete` and `stream` (typed events)
-  - `OpenAICompatibleProvider` with an injectable transport
+  - `OpenAICompatibleProvider`, `ClaudeProvider` and `CustomLLMProvider`, each with an injectable transport, and `FakeLLMProvider`, which works offline with no key
   - `AgentProtocol` and `Agent`: a bounded tool loop (`maxSteps`, default 10, is the maximum number of model calls)
-  - `RAGProvider`, `EmbeddingProvider`, `MemoryManager` and `NamespacedMemoryManager`
+  - `RAGProvider`, `EmbeddingProvider`, `MemoryManager` and `NamespacedMemoryManager`, with in-memory versions for small apps and demos
   - Also: `ContentPart`, `ToolDefinition`, `ToolCall`, `AIError` and `JSONValue` (`JsonValue` in Dart)
-- **Tool and provider integration**: requests carry `ToolDefinition`s; `Agent` runs `AgentTool`s. One OpenAI-compatible provider ships in the AI layer; other adapters are supplied by the application.
+- **Tool and provider integration**: requests carry `ToolDefinition`s; `Agent` runs `AgentTool`s. OpenAI-style and Claude providers ship in the AI layer; any other service is described to `CustomLLMProvider`.
 - **MCP**: MCP is a design goal. No MCP integration is present in the shipped AI code.
-- **Status**: 3.5.0 shipped.
+- **Status**: 3.5.7 shipped.
 
 #### AI version history
 
-The AI layer was released as `1.0.0` and `1.1.0`, then `3.0.0` and `3.5.0`. The 2.x line was skipped so that the AI layer matches the 3.0.0 ecosystem release. The sequence is confirmed by the git tags in `syzygy-ai-rn` and `syzygy-ai-ios`.
+The AI layer was released as `1.0.0` and `1.1.0`, then `3.0.0`, `3.5.0` and `3.5.7`. The 2.x line was skipped so that the AI layer matches the 3.0.0 ecosystem release. The sequence is confirmed by the git tags in `syzygy-ai-rn` and `syzygy-ai-ios`.
 
 ### syzygy-base-*
 
-- **Role**: App template with real login, wired from Foundation, Core, Services and UI.
-- **Provides**: Ready-to-start application templates. AI is not included; the example apps show how to add it.
+- **Role**: App skeleton with every layer connected and one blank start screen, ready for your first feature.
+- **Provides**: The folder structure, start-up, configuration, navigation, crash reporting hook and storage of an app, with Foundation, Core, Services, UI and AI registered in one place. AI uses the demo provider until you change it. It has no sign-in, home or settings screens; the example apps have them.
 - **Important distinction**: Base is not a library in the same sense as the peer layers. It is a template or scaffold that you copy and rename with `setup.sh`.
-- **Status**: 3.5.0 shipped.
+- **Status**: 3.5.7 shipped.
 
 ### Syzygy Example App
 
 - **Role**: Reference implementation of the complete Syzygy stack.
-- **Demonstrates**: Networking, token refresh, events, state, AI streaming and theme switching.
-- **Status**: 3.5.0 shipped.
+- **Demonstrates**: Sign-in, a paged list, an AI assistant and settings, with a demo mode that works in every build, plus a showcase of every public feature of the five libraries.
+- **Status**: 3.5.7 shipped.
 
 ## The Independence Principle
 
@@ -104,7 +104,7 @@ Core, Services, UI and AI depend on Foundation **only** (UI from 3.5.7). None of
 
 The dependency injection pattern used at the Base layer:
 
-- **Base App** receives Foundation, Core, Services and UI. The example apps also receive AI.
+- **Base App** receives Foundation, Core, Services, UI and AI. The example apps start from the same skeleton.
 - Foundation defines the contracts, for example `NetworkClientProtocol`.
 - Services provides the concrete implementations, for example `URLSessionNetworkClient`, which satisfy the Foundation contracts.
 - AI never imports Services directly.
@@ -128,13 +128,13 @@ Registry publishing is platform-specific. Flutter publishes to pub.dev inside `f
 
 | Layer | Version | Status |
 |---|---|---|
-| Foundation | 3.5.0 | Shipped |
-| UI | 3.5.0 | Shipped |
-| Core | 3.5.0 | Shipped |
-| Services | 3.5.0 | Shipped |
-| AI | 3.5.0 | Shipped (1.0.0, 1.1.0 and 3.0.0 earlier; 2.x skipped) |
-| Base | 3.5.0 | Shipped |
-| Example App | 3.5.0 | Shipped |
+| Foundation | 3.5.7 | Shipped |
+| UI | 3.5.7 | Shipped |
+| Core | 3.5.7 | Shipped |
+| Services | 3.5.7 | Shipped |
+| AI | 3.5.7 | Shipped (1.0.0, 1.1.0, 3.0.0 and 3.5.0 earlier; 2.x skipped) |
+| Base | 3.5.7 | Shipped |
+| Example App | 3.5.7 | Shipped |
 
 ## Version matrix (generated)
 
@@ -142,12 +142,12 @@ Registry publishing is platform-specific. Flutter publishes to pub.dev inside `f
 <!-- Generated from ecosystem/feed.json by engineering/tooling/ecosystem-feed/check_drift.py. Do not edit by hand. -->
 | Layer | iOS | Android | React Native | Flutter |
 |---|---|---|---|---|
-| Foundation | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 |
-| UI | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 |
-| Core | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 |
-| Services | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 |
-| AI | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 |
-| Base | 3.5.0 | 3.5.0 | 3.5.0 | 3.5.0 |
+| Foundation | 3.5.7 | 3.5.7 | 3.5.7 | 3.5.7 |
+| UI | 3.5.7 | 3.5.7 | 3.5.7 | 3.5.7 |
+| Core | 3.5.7 | 3.5.7 | 3.5.7 | 3.5.7 |
+| Services | 3.5.7 | 3.5.7 | 3.5.7 | 3.5.7 |
+| AI | 3.5.7 | 3.5.7 | 3.5.7 | 3.5.7 |
+| Base | 3.5.7 | 3.5.7 | 3.5.7 | 3.5.7 |
 <!-- ECOSYSTEM:END -->
 
 ## Ecosystem feed and drift rule
@@ -156,4 +156,4 @@ The machine-readable feed is `ecosystem/feed.json`, generated from the `syzygy.y
 
 ## Roadmap
 
-- **Future AI items** (not in 3.5.0): embedding batching, RAG ingestion and MCP. See [`ai-contract-spec.md`](../standards/ai-contract-spec.md).
+- **Future AI items** (not in 3.5.7): embedding batching, RAG ingestion and MCP. See [`ai-contract-spec.md`](../standards/ai-contract-spec.md).

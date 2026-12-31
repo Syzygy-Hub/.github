@@ -37,3 +37,18 @@ jobs:
 
       - name: Check canonical banner on required docs (read-only)
         run: python3 engineering/tooling/banner-guard/check_banner.py
+
+  # GitHub turns a scheduled workflow off after 60 days without repository activity. Turning it on
+  # again from inside is meant to restart that count; GitHub does not document it. If this workflow
+  # ever shows as disabled on the Actions page, press "Enable workflow" there.
+  keep-schedule:
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Keep the schedule on
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/ecosystem-drift.yml/enable"

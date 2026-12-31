@@ -4,6 +4,8 @@
 set -euo pipefail
 repo=$(cd "$1" && pwd); base=${2:-3.5.0}; work=$(mktemp -d)
 mkdir "$work/old"; git -C "$repo" archive "$base" | tar -x -C "$work/old"
+# The baseline is built with the Syzygy versions it shipped with: a newer Foundation may need a newer iOS.
+sed -i '' -E 's/(syzygy-[a-z-]+(\.git)?",[[:space:]]*)from:/\1exact:/' "$work/old/Package.swift"
 # every library product's module, as named in the baseline
 modules=$(cd "$work/old" && swift package dump-package | python3 -c 'import json,sys; print(" ".join(t.replace("-","_") for p in json.load(sys.stdin)["products"] if "library" in p["type"] for t in p["targets"]))')
 sdk=$(xcrun --sdk iphonesimulator --show-sdk-path); min=18.0; fail=0
